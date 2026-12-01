@@ -13,9 +13,9 @@ from app.db.database import Base
 from app.models.challenge import Challenge
 from app.models.checkin import CheckIn
 from app.models.reminder import TouchState
+from app.services import touch_gate_service
 from app.services.challenge_service import ChallengeService
 from app.services.streak_service import shift_date, today_str
-from app.services import touch_gate_service
 
 
 @pytest.fixture()
@@ -159,6 +159,63 @@ def test_close_resting_idempotent(session_factory) -> None:
     first, second = _run(main())
     assert first == 1
     assert second == 0
+
+
+def _mk_ladder(**kw) -> dict[str, object]:
+    base = _mk_challenge(**kw)
+    base.update({
+        "task_type": "counter", "target_value": 3.0, "unit": "根",
+        "goal_type": "soft", "direction": "decrease",
+        "goal_rule": "ladder", "goal_mode": "ceiling",
+        "ladder_start": 3.0, "ladder_goal": 1.0,
+        "ladder_interval": 2, "ladder_step": 1.0,
+    })
+    return base
+
+
+def test_close_resting_rests_overdue_ladder_zombie(session_factory) -> None:
+    """ladder goal 日已过+缺席超 30 天：episode_over 主导迁 resting（goal_day 豁免在
+    缺席面=毕业不可达，豁免只会造永僵尸——challenge 101 在产活体 47 天实证）。"""
+    engine, Session = session_factory()
+
+    async def main() -> str:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        async with Session() as s:
+            zomb = Challenge(**_mk_ladder(title="戒断挑战"))
+            s.add(zomb)
+            await s.flush()
+            s.add(CheckIn(**_mk_checkin(zomb.id, "2", "2026-10-04")))
+            await s.commit()
+            await ChallengeService().close_resting(s)
+            await s.refresh(zomb)
+            await engine.dispose()
+            return str(zomb.status)
+
+    assert _run(main()) == "resting"
+
+
+def test_close_resting_spares_present_ladder_at_goal(session_factory) -> None:
+    """goal 日已过但仍在场（昨日有打卡）：episode_over=False 不迁，毕业通道保留。"""
+    engine, Session = session_factory()
+
+    async def main() -> str:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        async with Session() as s:
+            start = shift_date(today_str(), -10)
+            ch = Challenge(**_mk_ladder(title="戒断挑战", start_date=start,
+                                        end_date=shift_date(start, 65)))
+            s.add(ch)
+            await s.flush()
+            s.add(CheckIn(**_mk_checkin(ch.id, "2", shift_date(today_str(), -1))))
+            await s.commit()
+            await ChallengeService().close_resting(s)
+            await s.refresh(ch)
+            await engine.dispose()
+            return str(ch.status)
+
+    assert _run(main()) == "active"
 
 
 def test_revive_resets_episode_and_clears_touch_state(session_factory) -> None:

@@ -17,18 +17,26 @@ from app.services.absence_service import assess_absence
 from app.services.challenge_present import (
     CATEGORY_META,
     build_today_payload,
-    calc_progress as _calc_progress,
-    normalize_title as _normalize_title,
-    parse_plan as _parse_plan_impl,
-    parse_start_date as _parse_start_date_impl,
     to_challenge_response,
+)
+from app.services.challenge_present import (
+    calc_progress as _calc_progress,
+)
+from app.services.challenge_present import (
+    normalize_title as _normalize_title,
+)
+from app.services.challenge_present import (
+    parse_plan as _parse_plan_impl,
+)
+from app.services.challenge_present import (
+    parse_start_date as _parse_start_date_impl,
 )
 from app.services.forecast_service import ForecastService
 from app.services.goal_rule_service import is_cap_mode
 from app.services.journey_service import JourneyService
 from app.services.mercy_service import MercyService, load_valid_dates
-from app.services.rescue_service import assess_rescue
 from app.services.period_service import week_aggregates
+from app.services.rescue_service import assess_rescue
 from app.services.slip_service import assess_slip
 from app.services.streak_service import (
     calc_streak,
@@ -133,25 +141,30 @@ class ChallengeService:
         """失踪越过 SUNSET 线的 active 挑战迁入 resting（r26 诚实终局）。
 
         判定单源 touch_gate_service.episode_over（与触达 gate 同一语义，防两处漂移）：
-        最后一次在场日（load_valid_dates 含冻结/修复/护盾）超 30 天 = 这段旅程告一段落。
+        最后一次在场日超 30 天 = 这段旅程告一段落。
         从未在场（无 valid 日期）不判——尚未启程不是失踪（对齐 assess_absence 前提）。
         幂等：resting 的挑战不再出现在 active 扫描里，重复执行恒 0。
+        r35：①cap-mode（ceiling ladder）锚改 load_recorded_dates——load_valid_dates 的
+        日历填充（未记录=未超标）会把 anchor 恒顶到 end_date，缺席判定永假（101 在产
+        47 天沉默仍 active 的根因）；「在场」的诚实信号=真实记录日（含冻结/修复/护盾），
+        与触达 gate 的缺席钟同源。②毕业豁免分支删除——毕业只在打卡流发生，缺席 30 天
+        后不可达，goal_day 豁免只会把僵尸留到 end_date 被 close_finished 按课表数学
+        「毕业」（向缺席用户伪造成功）；复活动线保证真回来的用户一笔打卡即毕业，无损。
         """
+        from app.services.mercy_service import load_recorded_dates
         from app.services.touch_gate_service import effective_anchor, episode_over
-        from app.services.streak_service import day_number_of
-        from app.services.graduation_service import graduation_goal_day
 
         today = today_str()
         rested = 0
         for challenge in await self._repo.get_all_active(session):
-            valid_dates = await load_valid_dates(session, int(challenge.id))
+            if is_cap_mode(challenge):
+                valid_dates = await load_recorded_dates(session, int(challenge.id))
+            else:
+                valid_dates = await load_valid_dates(session, int(challenge.id))
             if not valid_dates:
                 continue
             last_seen = effective_anchor(max(valid_dates), str(challenge.start_date or ""))
             if not episode_over(last_seen, today):
-                continue
-            goal_day = graduation_goal_day(challenge)
-            if goal_day and day_number_of(str(challenge.start_date), today) >= goal_day:
                 continue
             challenge.status = "resting"
             logger.info(
@@ -171,8 +184,9 @@ class ChallengeService:
         TouchState 一并清除——触达 gate 的发送钟/缺席钟锚旧 episode，不清会让
         复活后的首条触达被旧时钟判 revive/silence（新 episode 应从 first_touch 起步）。
         """
-        from app.models.reminder import TouchState
         from sqlalchemy import delete as sa_delete
+
+        from app.models.reminder import TouchState
 
         challenge = await self._repo.get_by_id(session, challenge_id)
         if challenge is None or challenge.user_id != user_id:

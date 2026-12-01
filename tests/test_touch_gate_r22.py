@@ -159,47 +159,6 @@ def test_gate_sunset_episode_over_30_days(session_factory) -> None:
     assert "30" in str(gate["reason"])
 
 
-def test_gate_legacy_insight_prevents_duplicate_first_care(session_factory) -> None:
-    """TouchState 上线前的存量 episode（10-19 已 care）不得被当新 episode 重发首触。"""
-    engine, Session = session_factory()
-    legacy_sent = now_china() - timedelta(days=5)
-
-    async def main() -> dict[str, object]:
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
-        async with Session() as s:
-            gate = await touch_gate_service.decide_touch_kind(
-                s, kind="absence", challenge_id=101, user_id="2",
-                episode_anchor=shift_date(today_str(), -10), today=today_str(),
-                legacy_sent_at=legacy_sent,
-            )
-            await engine.dispose()
-            return gate
-
-    gate = _run(main())
-    assert gate["action"] == "silence"
-
-
-def test_gate_legacy_over_seven_days_revives(session_factory) -> None:
-    engine, Session = session_factory()
-    legacy_sent = now_china() - timedelta(days=7)
-
-    async def main() -> dict[str, object]:
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
-        async with Session() as s:
-            gate = await touch_gate_service.decide_touch_kind(
-                s, kind="absence", challenge_id=101, user_id="2",
-                episode_anchor=shift_date(today_str(), -10), today=today_str(),
-                legacy_sent_at=legacy_sent,
-            )
-            await engine.dispose()
-            return gate
-
-    gate = _run(main())
-    assert gate["action"] == "revive"
-
-
 def test_mark_touch_sent_upserts(session_factory) -> None:
     engine, Session = session_factory()
     fp = _fp("rescue", 4, shift_date(today_str(), -8))

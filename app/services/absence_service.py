@@ -171,7 +171,6 @@ async def collect_absence_items(
         touches = await load_touch_dates(session, int(challenge.id))
         if not absence_due(touches, today):
             continue
-        legacy = await _legacy_touch_sent_at(session, int(challenge.id), last_record)
         from app.services.graduation_service import is_graduated
         from app.services.touch_gate_service import decide_touch_kind, log_gate_decision
 
@@ -179,7 +178,6 @@ async def collect_absence_items(
         gate = await decide_touch_kind(
             session, kind="absence", challenge_id=int(challenge.id),
             user_id=str(challenge.user_id), episode_anchor=last_record, today=today,
-            legacy_sent_at=legacy[0] if legacy else None,
             episode_floor=str(challenge.start_date or ""),
         )
         if gate["action"] not in ("send", "revive"):

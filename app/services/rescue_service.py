@@ -125,22 +125,6 @@ def rescue_revive_text(challenge: Challenge, missed_days: int, lane: str) -> tup
     )
 
 
-async def _legacy_touch_sent_at(
-    session: AsyncSession, challenge_id: int, episode_anchor: str,
-) -> tuple[object, int] | None:
-    """TouchState 上线前的存量回退：本期缺席内发过的 rescue_care → (created_at, 0)。"""
-    row = await InsightRepository().get_by_type(session, challenge_id, RESCUE_CARE_INSIGHT)
-    if row is None:
-        return None
-    try:
-        payload = json.loads(str(row.content or "{}"))
-    except ValueError:
-        return None
-    if isinstance(payload, dict) and str(payload.get("date", "")) > str(episode_anchor):
-        return row.created_at, 0
-    return None
-
-
 async def collect_rescue_items(
     session: AsyncSession, challenges: list[Challenge],
 ) -> list[dict[str, object]]:
@@ -148,6 +132,9 @@ async def collect_rescue_items(
 
     gate：30 天缺席 SUNSET 诚实退场 / 同期 ≥7 天 REVIVE 变体（未读=门开着、
     已读未行动=换道给安静出口）/ 首触原文。
+    r35：TouchState 上线前存量 insight 回退（_legacy_touch_sent_at）拆除——
+    TouchState 在产 30+ 天、r28 起 snapshot 通道零回落、30d SUNSET 语义下无
+    存活 episode 仍依赖 legacy 旧账，拆除窗（r28 挂账 11-30）已到。
     """
     from app.services.touch_gate_service import decide_touch_kind, log_gate_decision
 
@@ -162,11 +149,9 @@ async def collect_rescue_items(
         if not rescue_notify_due(missed, today) or await rescue_sent_today(session, int(challenge.id)):
             continue
         anchor = str(signal.get("last_checked_date", "") or "")
-        legacy = await _legacy_touch_sent_at(session, int(challenge.id), anchor)
         gate = await decide_touch_kind(
             session, kind="rescue", challenge_id=int(challenge.id),
             user_id=str(challenge.user_id), episode_anchor=anchor, today=today,
-            legacy_sent_at=legacy[0] if legacy else None,
             episode_floor=str(challenge.start_date or ""),
         )
         if gate["action"] not in ("send", "revive"):

@@ -3,7 +3,9 @@ from __future__ import annotations
 from datetime import datetime
 
 from nexus.logging import get_logger
-from nexus.notify import unread_status as _is_unread  # noqa: F401 — travelMate 范本收归 r160，测试 patch 面沿本模块属性
+from nexus.notify import (
+    unread_status as _is_unread,  # noqa: F401 — travelMate 范本收归 r160，测试 patch 面沿本模块属性
+)
 from nexus.touch import fingerprint
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -75,8 +77,6 @@ async def decide_touch_kind(
     episode_anchor: str,
     today: str,
     now: datetime | None = None,
-    legacy_sent_at: datetime | None = None,
-    legacy_notif_id: int = 0,
     episode_floor: str = "",
 ) -> dict[str, object]:
     """触达语义决策层（缺席陪伴的 REVIVE/SUNSET 语义；频率控制留在各引擎节奏层）。
@@ -87,8 +87,6 @@ async def decide_touch_kind(
     - 发送钟锚上次触达——同 episode 距上次 ≥7 天 REVIVE「门开着」变体，否则 SILENCE。
     lane：REVIVE 查上次通知未读回执——未读=door（门开着文案）/已读未行动=switch（换道文案，
     给安静出口）/证据缺失=door（不把证据缺失当已读）。
-    legacy_sent_at：TouchState 上线前的存量 insight 回退（同 episode 已 care 过的旧账），
-    防止新表无历史导致同 episode 重发首触。
     返回 {action: send|revive|silence|sunset, reason, lane, fingerprint, state_row}。
     """
     now = now or now_china()
@@ -108,8 +106,6 @@ async def decide_touch_kind(
     if same_episode_row is not None:
         last_sent = same_episode_row.last_sent_at
         notif_id = int(same_episode_row.last_notif_id or 0)
-    elif legacy_sent_at is not None:
-        last_sent, notif_id = legacy_sent_at, int(legacy_notif_id)
     else:
         return {**base, "action": "send", "lane": "default", "reason": "first_touch_in_episode"}
     if last_sent is None:
