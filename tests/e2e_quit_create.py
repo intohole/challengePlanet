@@ -165,7 +165,7 @@ def main() -> None:
         print("== 3. 关闭创建弹窗，展示戒烟挑战今日页(记账台) ==")
         page.evaluate("window.cpCreate.close()")
         page.wait_for_timeout(1200)
-        page.text_content("#view-root") if False else None
+        None
         body_text = page.locator("body").inner_text()
         check("页面出现戒烟挑战", "戒烟挑战" in body_text)
         check("今日上限 20 根展示", "20" in body_text and "根" in body_text)
