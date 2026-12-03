@@ -206,6 +206,11 @@ img, video, canvas { max-width: 100%; height: auto; }
   .cp-nav-inner { max-width: 480px; }
 }
 
+/* FE19 宽屏适配：≥1440 主轴放宽至 1280，header/container/nav/FAB 经 --cp-axis 单点跟随 */
+@media (min-width: 1440px) {
+  :root { --cp-axis: min(1280px, calc(100vw - 96px)); }
+}
+
 .cp-pad16 { padding: 16px }
 .cp-ic-primary { color: var(--primary-light) }
 .cp-ic-emerald { color: var(--emerald) }
