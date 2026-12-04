@@ -20,7 +20,7 @@
   V._mainCTA = function (tt, t, ch, dis, done) {
     const d = this.data
     const unit = window.cpEsc(t.task_unit || ch.unit || '')
-    const target = (t.task_target && t.task_target > 0) ? t.task_target : (ch.target_value || 1)
+    const target = window.cpNumOr(t.today_cap, window.cpNumOr(t.today_target, window.cpNumOr(t.task_target, window.cpNumOr(ch.target_value, 1))))
     const isDecrease = ch.direction === 'decrease' || String(t.direction) === 'decrease'
     const isCount = tt === 'counter' || tt === 'timer'
     if (isCount) return isDecrease || !done ? this._tallyCta(tt, t, ch, dis) : '<button class="cp-cta-done" disabled><i class="fas fa-circle-check"></i><span>今日已完成</span></button>'
@@ -103,7 +103,7 @@
     const unit = window.cpEsc(t.unit || ch.unit || '')
     const presets = isTimer ? [5, 10, 15, 20, 30] : [1, 2, 3, 5]
     const total = (t.today_total || 0)
-    const target = (t.task_target || ch.target_value || 1)
+    const target = window.cpNumOr(t.today_cap, window.cpNumOr(t.today_target, window.cpNumOr(t.task_target, window.cpNumOr(ch.target_value, 1))))
     let html = '<div class="cp-extra-panel"><div class="cp-extra-head"><span class="cp-extra-pv">今日 ' + total + '/' + target + ' ' + unit + '</span></div><div class="cp-extra-btns">'
     presets.forEach(v => {
       const label = isTimer ? '+' + v + '分' : '+' + v

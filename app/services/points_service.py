@@ -20,6 +20,7 @@ CHEST_MIN = 5
 CHEST_MAX = 25
 DAILY_EARN_CAP_PER_CHALLENGE = 30
 _EARN_REASONS = ("checkin", "chest", "mini_checkin")
+_UNDO_REASONS = ("checkin_undo", "chest_undo", "mini_checkin_undo", "mend_undo", "spend_undo")
 
 
 class PointsService:
@@ -41,7 +42,7 @@ class PointsService:
 
     async def award_checkin(
         self, session: AsyncSession, user_id: str, challenge_id: int, streak_after: int,
-        mini: bool = False, completion_pct: float = 100.0,
+        mini: bool = False, completion_pct: float = 100.0, checkin_id: int | None = None,
     ) -> tuple[int, int]:
         earned_today = await self._earned_today(session, user_id, challenge_id)
         if earned_today >= DAILY_EARN_CAP_PER_CHALLENGE:
@@ -53,6 +54,7 @@ class PointsService:
                 "reason": "mini_checkin",
                 "ref_id": str(challenge_id),
                 "week_key": week_key_of(),
+                "checkin_id": checkin_id,
             })
             return MINI_CHECKIN_POINTS, 0
         base = max(MIN_FULL_POINTS, math.floor(CHECKIN_BASE_POINTS * completion_pct / 100))
@@ -64,6 +66,7 @@ class PointsService:
             "reason": "checkin",
             "ref_id": str(challenge_id),
             "week_key": week_key_of(),
+            "checkin_id": checkin_id,
         })
         chest = 0
         chest_room = DAILY_EARN_CAP_PER_CHALLENGE - earned_today - base
@@ -77,11 +80,13 @@ class PointsService:
                     "reason": "chest",
                     "ref_id": str(challenge_id),
                     "week_key": week_key_of(),
+                    "checkin_id": checkin_id,
                 })
         return base, chest
 
     async def spend(
-        self, session: AsyncSession, user_id: str, amount: int, reason: str, ref_id: str = ""
+        self, session: AsyncSession, user_id: str, amount: int, reason: str, ref_id: str = "",
+        checkin_id: int | None = None,
     ) -> bool:
         balance = await self._repo.get_balance(session, user_id)
         if balance < amount:
@@ -92,8 +97,32 @@ class PointsService:
             "reason": reason,
             "ref_id": ref_id,
             "week_key": week_key_of(),
+            "checkin_id": checkin_id,
         })
         return True
+
+    async def refund_entries(self, session: AsyncSession, user_id: str, checkin_id: int) -> int:
+        """按 checkin_id 对称冲销账本行（挣的分冲负、扣的分退还），返回净回冲额。"""
+        result = await session.execute(
+            select(PointsLedger).where(
+                PointsLedger.user_id == user_id,
+                PointsLedger.checkin_id == int(checkin_id),
+                PointsLedger.reason.notin_(_UNDO_REASONS),
+                PointsLedger.delta != 0,
+            )
+        )
+        refunded = 0
+        for row in result.scalars().all():
+            await self._repo.add_entry(session, {
+                "user_id": user_id,
+                "delta": -int(row.delta),
+                "reason": f"{row.reason}_undo"[:32],
+                "ref_id": str(row.ref_id or ""),
+                "week_key": week_key_of(),
+                "checkin_id": int(checkin_id),
+            })
+            refunded += int(row.delta)
+        return refunded
 
     async def get_balance(self, session: AsyncSession, user_id: str) -> int:
         return await self._repo.get_balance(session, user_id)

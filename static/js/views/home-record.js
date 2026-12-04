@@ -115,7 +115,7 @@
 
   V._tallyCta = function (tt, t, ch, dis) {
     const unit = window.cpEsc(t.unit || ch.unit || '')
-    const cap = Number(t.today_cap) || Number(t.today_target) || Number(t.task_target) || Number(ch.target_value) || 1
+    const cap = window.cpNumOr(t.today_cap, window.cpNumOr(t.today_target, window.cpNumOr(t.task_target, window.cpNumOr(ch.target_value, 1))))
     const total = Number(t.today_total) || 0
     const over = total > cap
     const isTimer = tt === 'timer'

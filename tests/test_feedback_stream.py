@@ -146,4 +146,4 @@ async def test_stream_feedback_rejects_foreign_challenge() -> None:
                 ch.id, FeedbackStreamRequest(checkin_id=r["checkin"].id),
                 user_id="u2", session=session,
             )
-        assert exc.value.status_code == 400
+        assert exc.value.status_code == 404

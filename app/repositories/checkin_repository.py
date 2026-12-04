@@ -32,7 +32,7 @@ class CheckInRepository(StatelessRepository[CheckIn]):
             select(CheckIn).where(
                 CheckIn.challenge_id == challenge_id,
                 CheckIn.date == date,
-            ).order_by(CheckIn.timestamp.asc()).limit(1)
+            ).order_by(CheckIn.timestamp.desc()).limit(1)
         )
         return result.scalar_one_or_none()
 

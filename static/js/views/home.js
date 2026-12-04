@@ -73,6 +73,7 @@ window.cpViews.home = (function () {
       const s = window.appState
       const ch = s.current
       if (!ch) { this.loadedFor = null; return }
+      const seq = this._loadSeq = (this._loadSeq || 0) + 1
       if (this.loadedFor !== ch.id) {
         this.loadedFor = ch.id
         if (window.cpClearLearnTimers) window.cpClearLearnTimers()
@@ -88,7 +89,7 @@ window.cpViews.home = (function () {
         isDiet ? safe(window.cpApi.get('/challenges/' + ch.id + '/diet/target')) : Promise.resolve(null),
         isDiet ? safe(window.cpApi.get('/challenges/' + ch.id + '/weight/trend')) : Promise.resolve(null),
       ])
-      if (this.loadedFor !== ch.id || s.current !== ch) return
+      if (seq !== this._loadSeq || this.loadedFor !== ch.id || s.current !== ch) return
       const d = this.data
       d.today = today
       if (today && today.journey) this._celebrateJourney(ch.id, today.journey)
@@ -118,7 +119,7 @@ window.cpViews.home = (function () {
       if (!today && this._todayErr && !notStarted && ch.status === 'active') d.error = window.cpErrMsg(this._todayErr, '今日任务加载失败')
       else d.error = ''
       this._todayErr = null
-      if (!d.lastFeedback && today && today.checkin_data && today.checkin_data.ai_feedback) d.lastFeedback = today.checkin_data.ai_feedback
+      if (!d.lastFeedback && !d.fbStreaming && today && today.checkin_data && today.checkin_data.ai_feedback) d.lastFeedback = today.checkin_data.ai_feedback
       d.loading = false
       this.rerender()
       if (!inactive) this._ensureFeedback(ch.id)

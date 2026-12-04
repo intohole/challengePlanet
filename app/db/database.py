@@ -64,9 +64,30 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 
 def _import_models() -> None:
-    from app.models import adaptive, archive, challenge, checkin, points, recall, reminder  # noqa: F401
+    from app.models import (  # noqa: F401
+        adaptive,
+        archive,
+        challenge,
+        checkin,
+        points,
+        recall,
+        reminder,
+    )
 
-_WHITELIST_TABLES = frozenset({"challenges", "checkins", "adaptive_suggestions"})
+_WHITELIST_TABLES = frozenset({"challenges", "checkins", "adaptive_suggestions", "points_ledger"})
+
+async def _run_versioned_backfills(conn: object) -> None:
+    """一次性数据回填，PRAGMA user_version 门控——每次启动重跑会把新增的
+    value=0 合法行（mend 补签/饮食运动打卡）永久伪造，故只许跑一次。"""
+    row = await conn.execute(text("PRAGMA user_version"))
+    version = int(row.scalar() or 0)
+    if version < 1:
+        await conn.execute(text(
+            "UPDATE checkins SET value = 1.0"
+            " WHERE value = 0.0 AND completion_pct >= 100.0 AND status != 'mended'"
+        ))
+        await conn.execute(text("PRAGMA user_version = 1"))
+
 
 async def _ensure_column(conn: object, table: str, column: str, ddl: str) -> None:
     from nexus import ensure_column
@@ -151,9 +172,8 @@ async def run_migrations() -> None:
         await conn.execute(text(
             "UPDATE checkins SET timestamp = created_at WHERE timestamp IS NULL"
         ))
-        await conn.execute(text(
-            "UPDATE checkins SET value = 1.0 WHERE value = 0.0 AND completion_pct > 0"
-        ))
+        await _run_versioned_backfills(conn)
+        await _ensure_column(conn, "points_ledger", "checkin_id", "checkin_id INTEGER")
 
         await _drop_legacy_column_compat(conn)
         await _drop_dropped_model_columns(conn)

@@ -125,11 +125,13 @@ class ChallengeService:
             if str(getattr(challenge, "end_date", "") or "") >= today:
                 continue
             from app.services.graduation_service import graduation_goal_day
+            from app.services.mercy_service import load_recorded_dates
             from app.services.streak_service import day_number_of
             goal_day = graduation_goal_day(challenge)
             day_number = day_number_of(str(challenge.start_date), today) if goal_day else 0
             if goal_day and day_number >= goal_day:
-                challenge.status = "graduated"
+                recorded = await load_recorded_dates(session, int(challenge.id))
+                challenge.status = "graduated" if recorded else "completed"
             else:
                 challenge.status = "completed"
             closed += 1

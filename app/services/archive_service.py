@@ -128,7 +128,9 @@ async def user_summary(session: AsyncSession, user_id: str) -> dict[str, object]
         "checkin_days": checkin_days,
         "best_streak": best,
         "avoided_total": avoided,
-        "active_count": len(challenges),
+        "active_count": sum(
+            1 for c in challenges if str(getattr(c, "status", "") or "") == "active"
+        ),
         "archive_count": len(archives),
     }
 

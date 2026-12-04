@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from nexus import get_current_user_id_required
 from nexus.streaming import sse_event_dict, sse_response
@@ -140,7 +140,7 @@ async def stream_feedback(
 ) -> StreamingResponse:
     challenge = await ChallengeRepository().get_by_id(session, challenge_id)
     if challenge is None or challenge.user_id != user_id:
-        raise bad_request("挑战不存在")
+        raise HTTPException(status_code=404, detail="挑战不存在")
     checkin = await CheckInRepository().get_by_id(session, request.checkin_id)
     if checkin is None or checkin.challenge_id != challenge_id:
         raise bad_request("打卡记录不存在")
@@ -242,7 +242,7 @@ async def stream_insight(
 ) -> StreamingResponse:
     challenge = await ChallengeRepository().get_by_id(session, challenge_id)
     if challenge is None or challenge.user_id != user_id:
-        raise bad_request("挑战不存在")
+        raise HTTPException(status_code=404, detail="挑战不存在")
 
     async def gen():
         async for event, payload in insight_events(session, challenge, request.force):

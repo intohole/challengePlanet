@@ -128,19 +128,6 @@ async def same_episode_cared(session: AsyncSession, challenge_id: int, last_reco
     return str(payload.get("last_record_date", "")) == str(last_record_date)
 
 
-async def _legacy_touch_sent_at(
-    session: AsyncSession, challenge_id: int, last_record_date: str,
-) -> tuple[object, int] | None:
-    """TouchState 上线前的存量回退：同缺席期 insight 触达 → (created_at, notif_id=0)。"""
-    row = await InsightRepository().get_by_type(session, challenge_id, ABSENCE_CARE_INSIGHT)
-    if row is None:
-        return None
-    payload = loads_or(str(row.content or ""), {})
-    if isinstance(payload, dict) and str(payload.get("last_record_date", "")) == str(last_record_date):
-        return row.created_at, 0
-    return None
-
-
 async def collect_absence_items(
     session: AsyncSession, challenges: list,
 ) -> list[dict[str, object]]:

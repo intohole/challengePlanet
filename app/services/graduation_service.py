@@ -210,7 +210,7 @@ class GraduationPushService:
             title, body = milestone_push_text(str(getattr(challenge, "unit", "") or ""), threshold)
             items.append(_push_item(challenge, title, body, link))
             marks.append((challenge, state_row, state, f"avoided_{threshold}"))
-        if goal_day is not None and not state.get("graduated"):
+        if goal_day is not None and rows and not state.get("graduated"):
             day_number = day_number_of(str(challenge.start_date), today)
             if day_number and day_number >= goal_day:
                 avoided = sum(

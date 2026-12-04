@@ -174,7 +174,7 @@
     let html = '<div class="cp-report-head"><div class="cp-section-title" style="margin-bottom:0"><i class="fas fa-chart-pie" style="color:var(--primary-light)"></i> 数据报表</div>'
     html += '<button class="cp-btn-ghost cp-report-expand" onclick="cpViews.home.openReport()"><i class="fas fa-expand"></i> 完整报表</button></div>'
     html += '<div class="cp-report-quickgrid">'
-    html += this._quickStat('今日', (d.today && d.today.today_total) || 0, '/', (d.today && d.today.today_target) || ch.target_value, ch.unit, 'var(--emerald)')
+    html += this._quickStat('今日', (d.today && d.today.today_total) || 0, '/', window.cpNumOr(d.today && d.today.today_target, window.cpNumOr(ch.target_value, 0)), ch.unit, 'var(--emerald)')
     const baseline = (d.today && d.today.dynamic_baseline) || 0
     html += this._quickStat('动态基线', baseline.toFixed(1), '', '', ch.unit, 'var(--amber)')
     const silentKept = (d.today && d.today.silent_kept) || 0

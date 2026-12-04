@@ -13,6 +13,7 @@ from app.repositories.points_repository import ChallengeMetaRepository, StreakAc
 from app.services.ai_service import AIService
 from app.services.goal_rule_service import daily_target, is_cap_mode
 from app.services.points_service import PointsService
+from app.services.return_service import bonus_mends_of
 from app.services.shield_service import ACTION_SHIELD, ShieldService
 from app.services.streak_service import (
     calc_streak,
@@ -24,8 +25,6 @@ from app.services.streak_service import (
     today_str,
     week_dates_of,
 )
-
-from app.services.return_service import bonus_mends_of
 
 logger = get_logger("challengePlanet.mercy")
 
@@ -123,6 +122,11 @@ class MercyService:
             raise ValueError("挑战不存在")
         return challenge
 
+    @staticmethod
+    def _assert_active(challenge: object) -> None:
+        if str(getattr(challenge, "status", "active") or "active") != "active":
+            raise ValueError("挑战不在进行中，复活后才能继续")
+
     async def _valid_dates(self, session: AsyncSession, challenge_id: int) -> set[str]:
         return await load_valid_dates(session, challenge_id)
 
@@ -130,6 +134,7 @@ class MercyService:
         self, session: AsyncSession, challenge_id: int, user_id: str, target_date: str
     ) -> dict[str, object]:
         challenge = await self._get_owned_challenge(session, challenge_id, user_id)
+        self._assert_active(challenge)
         today = today_str()
         if target_date >= today:
             raise ValueError("只能补签过去的日期")
@@ -147,17 +152,11 @@ class MercyService:
             session, user_id, ACTION_MEND, month_prefix
         )
         bonus = await bonus_mends_of(session, challenge_id)
-        cost = 0
-        if used >= FREE_MEND_PER_MONTH + bonus:
-            ok = await self._points.spend(session, user_id, MEND_COST, ACTION_MEND, str(challenge_id))
-            if not ok:
-                raise ValueError(f"免费补签卡已用完，积分不足{MEND_COST}分")
-            cost = MEND_COST
-        elif used >= FREE_MEND_PER_MONTH:
-            await _consume_bonus_mend(session, challenge_id)
+        free_used_up = used >= FREE_MEND_PER_MONTH + bonus
+        bonus_used_up = not free_used_up and used >= FREE_MEND_PER_MONTH
 
         day_number = day_number_of(challenge.start_date, target_date)
-        await self._checkin_repo.create(session, {
+        created = await self._checkin_repo.create(session, {
             "challenge_id": challenge_id,
             "user_id": user_id,
             "day_number": day_number,
@@ -174,6 +173,18 @@ class MercyService:
             "reflection": "",
             "ai_feedback": "",
         })
+        cost = 0
+        if free_used_up:
+            ok = await self._points.spend(
+                session, user_id, MEND_COST, ACTION_MEND, str(challenge_id),
+                checkin_id=int(created.id),
+            )
+            if not ok:
+                raise ValueError(f"免费补签卡已用完，积分不足{MEND_COST}分")
+            cost = MEND_COST
+        elif bonus_used_up:
+            await _consume_bonus_mend(session, challenge_id)
+
         await self._action_repo.create(session, {
             "challenge_id": challenge_id,
             "user_id": user_id,
@@ -188,7 +199,12 @@ class MercyService:
         self, session: AsyncSession, challenge_id: int, user_id: str, target_date: str
     ) -> dict[str, object]:
         challenge = await self._get_owned_challenge(session, challenge_id, user_id)
+        self._assert_active(challenge)
         today = today_str()
+        try:
+            datetime.strptime(target_date, "%Y-%m-%d")
+        except ValueError as e:
+            raise ValueError("日期格式应为 YYYY-MM-DD") from e
         if target_date < today:
             raise ValueError("只能冻结今天或未来的日期")
         if target_date < challenge.start_date or target_date > challenge.end_date:
@@ -225,6 +241,7 @@ class MercyService:
         self, session: AsyncSession, challenge_id: int, user_id: str
     ) -> dict[str, object]:
         challenge = await self._get_owned_challenge(session, challenge_id, user_id)
+        self._assert_active(challenge)
         today = today_str()
         yesterday = shift_date(today, -1)
         valid = await self._valid_dates(session, challenge_id)

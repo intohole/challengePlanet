@@ -4,21 +4,20 @@ import json
 import secrets
 from datetime import timedelta
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from nexus.utils import SyncTTLCache
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.datetime_utils import now_china
 from app.models.challenge import Challenge
 from app.repositories.challenge_repository import ChallengeRepository
 from app.repositories.checkin_repository import CheckInRepository
 from app.repositories.points_repository import ChallengeMetaRepository
-from app.services.plan_parser import parse_ai_plan
 from app.services.ai_service import AIService
-from app.services.challenge_service import ChallengeService
 from app.services.companion_service import assess_risk, companion_text
 from app.services.goal_rule_service import is_cap_mode
 from app.services.mercy_service import load_valid_dates
+from app.services.plan_parser import parse_ai_plan
+from app.services.share_service import ShareService
 from app.services.streak_service import calc_streak, today_str
 
 HABIT_PHASES: dict[str, dict[str, str]] = {
@@ -238,7 +237,6 @@ class GuidanceService:
             token = secrets.token_hex(16)
             await self._repo.update(session, challenge_id, {"share_token": token})
             challenge.share_token = token
-        cs = ChallengeService()
-        data = await cs._build_share_data(session, challenge)
+        data = await ShareService().build_share_data(session, challenge)
         await session.commit()
         return data

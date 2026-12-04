@@ -8,8 +8,9 @@ window.api = new NexusApi({
     window.location.href = window.cpPrefix + '/login'
   }
 })
-
 const { createApp, reactive } = Vue
+
+window.cpNumOr = (v, fb) => { const n = Number(v); return Number.isFinite(n) ? n : fb }
 
 window.cpApi = {
   unwrap: p => p.then(r => (r && r.data !== undefined ? r.data : r)),

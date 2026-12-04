@@ -12,6 +12,8 @@
     return data
   }
 
+  V.wordRetry = function () { this.data.wordError = false; this.rerender() }
+
   V._wordUI = function (t, dis) {
     const d = this.data
     const ch = window.appState.current
@@ -36,7 +38,8 @@
         d.wordLoading = true
         V._buildWordDeck(t).then(deck => {
           d.wordLoading = false
-          if (!deck || !deck.cards.length) { this.rerender(); return }
+          if (!deck || !deck.cards.length) { d.wordError = true; this.rerender(); return }
+          d.wordError = false
           d.wordCards = deck.cards
           d.wordIdx = 0
           d.wordSeen = 0
@@ -49,9 +52,16 @@
           d.wordSessionKey = sessKey
           d.wordRevealed = false
           this.rerender()
+        }).catch(() => {
+          d.wordLoading = false
+          d.wordError = true
+          this.rerender()
         })
         return '<div class="cp-checkin-box"><div class="cp-learn-loading">🔤 正在准备今日词卡...</div></div>'
       }
+    }
+    if ((!d.wordCards.length && d.wordError)) {
+      return '<div class="cp-checkin-box"><div class="cp-learn-loading">🔤 词卡加载失败 <button class="cp-btn-ghost" onclick="cpViews.home.wordRetry()">重试</button></div></div>'
     }
     const total = d.wordCards.length
     const cur = d.wordCards[d.wordIdx]

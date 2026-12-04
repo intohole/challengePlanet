@@ -4,10 +4,18 @@
   V._reciteUI = function (t, dis) {
     const d = this.data
     if (!d.poem && !d.poemLoading) {
+      if (d.poemError) {
+        return '<div class="cp-checkin-box"><div class="cp-learn-loading">📜 诗篇加载失败 <button class="cp-btn-ghost" onclick="cpViews.home.poemRetry()">重试</button></div></div>'
+      }
       d.poemLoading = true
       this._loadPoem(t).then(p => {
         d.poem = p || null
         d.poemLoading = false
+        if (!p) d.poemError = true
+        this.rerender()
+      }).catch(() => {
+        d.poemLoading = false
+        d.poemError = true
         this.rerender()
       })
       return '<div class="cp-checkin-box"><div class="cp-learn-loading">📜 正在准备今日诗篇...</div></div>'
@@ -26,6 +34,8 @@
   }
 
   V.poemToggle = function () { this.data.poemShow = !this.data.poemShow; this.rerender() }
+
+  V.poemRetry = function () { this.data.poemError = false; this.rerender() }
 
   V._loadPoem = async function (t) {
     const list = await this._loadJSON('/static/data/poems.json')

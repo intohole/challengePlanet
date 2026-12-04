@@ -6,14 +6,13 @@ from nexus.logging import get_logger
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.datetime_utils import now_china
 from app.models.challenge import Challenge
 from app.models.checkin import CheckIn
 from app.repositories.challenge_repository import ChallengeRepository
 from app.repositories.checkin_repository import CheckInRepository
-from app.repositories.points_repository import ChallengeMetaRepository
-from app.core.datetime_utils import now_china
+from app.repositories.points_repository import ChallengeMetaRepository, StreakActionRepository
 from app.services.absence_service import assess_absence
-from app.services.return_service import return_after_checkin
 from app.services.checkin_background import (
     fire_and_forget,
     save_memory,
@@ -27,9 +26,10 @@ from app.services.checkin_calc import (
 from app.services.forecast_math import CONTEXT_TAGS
 from app.services.forecast_service import ForecastService
 from app.services.goal_rule_service import is_cap_mode, is_ladder, is_repeatable
-from app.services.mercy_service import MercyService, load_valid_dates
+from app.services.mercy_service import ACTION_MEND, MercyService, load_valid_dates
 from app.services.points_service import PointsService
 from app.services.prompts import MOODS
+from app.services.return_service import return_after_checkin
 from app.services.shield_service import ShieldService
 from app.services.streak_service import calc_streak, shift_date, today_str
 from app.services.target_service import TargetService
@@ -56,6 +56,11 @@ class CheckInService:
             raise ValueError("挑战已结束，战绩已保留")
         return today
 
+    @staticmethod
+    def _assert_active(challenge: Challenge) -> None:
+        if str(getattr(challenge, "status", "active") or "active") != "active":
+            raise ValueError("挑战不在进行中，复活后才能继续记录")
+
     def _day_number_of(self, challenge: Challenge, today: str) -> int:
         start_dt = datetime.strptime(challenge.start_date, "%Y-%m-%d") if challenge.start_date else now_china()
         day_number = (datetime.strptime(today, "%Y-%m-%d").date() - start_dt.date()).days + 1
@@ -77,6 +82,7 @@ class CheckInService:
         challenge = await self._challenge_repo.get_by_id(session, challenge_id)
         if challenge is None or challenge.user_id != user_id:
             raise ValueError("挑战不存在")
+        self._assert_active(challenge)
         if str(getattr(challenge, "task_type", "")) == "text" and not (reflection or "").strip():
             raise ValueError("记得先写下今日记录内容")
 
@@ -157,7 +163,7 @@ class CheckInService:
         streak = await self._current_streak(session, challenge_id)
         base, chest = await self._points.award_checkin(
             session, user_id, challenge_id, streak,
-            mini=False, completion_pct=completion_pct,
+            mini=False, completion_pct=completion_pct, checkin_id=int(checkin.id),
         )
         shields = await self._shields.award_milestone(session, challenge_id, streak)
         return_state = await return_after_checkin(session, challenge, today) if not today_checkins else None
@@ -252,6 +258,13 @@ class CheckInService:
         checkin = result.scalar_one_or_none()
         if checkin is None:
             raise ValueError("打卡记录不存在")
+        await self._points.refund_entries(session, str(checkin.user_id), int(checkin.id))
+        if str(checkin.status) == "mended":
+            action = await StreakActionRepository().get_by_date(
+                session, int(checkin.challenge_id), ACTION_MEND, str(checkin.date),
+            )
+            if action is not None:
+                await session.delete(action)
         await self._repo.delete(session, checkin)
 
     async def update_checkin_meta(

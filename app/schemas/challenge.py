@@ -3,7 +3,9 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from app.schemas._dates import ensure_date_str
 
 
 class PlanDay(BaseModel):
@@ -47,6 +49,11 @@ class ChallengeConfirmRequest(BaseModel):
     category: str = Field("build", description="分类")
     duration_days: int = Field(30, description="挑战天数")
     start_date: str = Field("", description="开始日期")
+
+    @field_validator("start_date")
+    @classmethod
+    def _check_start_date(cls, v: str) -> str:
+        return ensure_date_str(v)
     description: str = Field("", description="挑战描述")
     plan: list[PlanDay] = Field(default_factory=list, description="前端预览确认后的计划")
     source: str = Field("manual", description="来源")

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from app.schemas._dates import ensure_date_str
 
 
 class DietEstimateRequest(BaseModel):
@@ -35,6 +37,11 @@ class DietTargetResponse(BaseModel):
 class WeightRecordRequest(BaseModel):
     weight_kg: float = Field(..., description="体重kg")
     date: str = Field("", description="日期 YYYY-MM-DD，默认今天")
+
+    @field_validator("date")
+    @classmethod
+    def _check_date(cls, v: str) -> str:
+        return ensure_date_str(v)
 
 
 class WeightRecordItem(BaseModel):

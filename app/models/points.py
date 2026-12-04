@@ -17,6 +17,7 @@ class PointsLedger(Base):
     delta: Mapped[int] = mapped_column(Integer, nullable=False)
     reason: Mapped[str] = mapped_column(String(32), nullable=False)
     ref_id: Mapped[str] = mapped_column(String(64), default="", nullable=True)
+    checkin_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     week_key: Mapped[str] = mapped_column(String(8), index=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_china)
 

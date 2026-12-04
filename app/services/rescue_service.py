@@ -102,7 +102,7 @@ def rescue_text(challenge: Challenge, missed_days: int) -> tuple[str, str]:
     if missed_days <= 1:
         body = "断了 1 天而已，昨天可以一键补回来，节奏马上恢复。"
     elif missed_days <= 3:
-        body = f"断了 {missed_days} 天，别灰心——完成过的 {missed_days} 天都还在，先补一天，星轨就重新亮起来。"
+        body = f"断了 {missed_days} 天，别灰心——之前坚持的那些天都还在，先补一天，星轨就重新亮起来。"
     else:
         body = f"断了 {missed_days} 天，这不代表失败。回头看看当初为什么出发，我们把节奏调回来。"
     if is_quit:

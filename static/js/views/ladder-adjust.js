@@ -97,11 +97,12 @@
     if (!s.ladderShift) return
     s.ladderShift.k = k
     s.ladderShift.err = ''
+    const seq = s.ladderShift.seq = (s.ladderShift.seq || 0) + 1
     try {
       const res = await window.cpApi.post('/challenges/' + s.ladderShift.chId + '/ladder-adjust', { shift_days: k, preview: true })
-      if (s.ladderShift) s.ladderShift.preview = res
+      if (s.ladderShift && s.ladderShift.seq === seq) s.ladderShift.preview = res
     } catch (e) {
-      if (s.ladderShift) s.ladderShift.err = window.cpErrMsg ? window.cpErrMsg(e, '预览失败，稍后再试') : '预览失败，稍后再试'
+      if (s.ladderShift && s.ladderShift.seq === seq) s.ladderShift.err = window.cpErrMsg ? window.cpErrMsg(e, '预览失败，稍后再试') : '预览失败，稍后再试'
     }
   }
 

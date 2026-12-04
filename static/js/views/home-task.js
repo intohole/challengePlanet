@@ -77,7 +77,7 @@
     const baseline = t.dynamic_baseline || 0
     const isAdaptive = t.goal_rule === 'adaptive'
     const isDecrease = ch.direction === 'decrease'
-    const goalTarget = Number(t.today_target) || Number(t.task_target) || Number(ch.target_value) || 1
+    const goalTarget = window.cpNumOr(t.today_target, window.cpNumOr(t.task_target, window.cpNumOr(ch.target_value, 1)))
     html += '<div class="glass-card cp-task-card"><div class="cp-task-head"><span class="cp-task-day"><i class="fas fa-flag"></i>已打卡 ' + (ch.completed_days || 0) + '/' + (ch.total_days || 0) + ' 天</span><div class="cp-task-head-right"><span class="cp-task-type-badge">' + ttLabel + '</span><span class="cp-task-pct">' + (t.progress_pct || 0) + '% 完成</span></div></div><p class="cp-task-title">' + window.cpEsc(t.task_title || '完成今日打卡') + '</p>'
     if (t.task_description) html += '<p class="cp-task-desc">' + window.cpEsc(t.task_description) + '</p>'
     if (isDiet) {
@@ -89,9 +89,9 @@
       const mainText = isDecrease ? '比昨天少 <b>' + baseline.toFixed(1) + '</b> ' + unit : '比昨天多 <b>' + baseline.toFixed(1) + '</b> ' + unit
       html += '<div class="cp-task-target"><i class="fas fa-bullseye"></i> ' + mainText + '</div>'
     } else if (t.task_target && t.task_target > 0) {
-      const capNum = Number(t.today_cap) || Number(t.today_target) || Number(t.task_target) || 0
+      const capNum = window.cpNumOr(t.today_cap, window.cpNumOr(t.today_target, window.cpNumOr(t.task_target, 0)))
       const capLabel = isDecrease ? '今日上限' : '今日目标'
-      html += '<div class="cp-task-target"><i class="fas fa-bullseye"></i> ' + capLabel + ' <b>' + window.cpFmtNum(capNum || t.task_target) + '</b> ' + window.cpEsc(t.task_unit || '') + '</div>'
+      html += '<div class="cp-task-target"><i class="fas fa-bullseye"></i> ' + capLabel + ' <b>' + window.cpFmtNum(capNum) + '</b> ' + window.cpEsc(t.task_unit || '') + '</div>'
     }
     if ((isMultiMode || isDecrease) && t.today_total !== undefined) {
       if (t.goal_rule !== 'ladder') {
@@ -245,7 +245,7 @@
   V._remainHint = function (t, ch, isDecrease) {
     if (t.settled) return ''
     const unit = window.cpEsc(t.unit || ch.unit || '')
-    const target = (t.today_target || t.task_target || ch.target_value || 1)
+    const target = window.cpNumOr(t.today_target, window.cpNumOr(t.task_target, window.cpNumOr(ch.target_value, 1)))
     const total = (t.today_total || 0)
     const fc = (t.forecast) || {}
     if (isDecrease) {

@@ -130,10 +130,10 @@
       d.moodTag = ''
       t.today_total = Number(r.today_total) || t.today_total
       const total = r.today_total || 0
-      const target = (t.today_target || ch.target_value || 1)
+      const target = window.cpNumOr(t.today_target, window.cpNumOr(ch.target_value, 1))
       if (ch.direction === 'decrease') {
         const tot = r.today_total || total
-        const tgt = r.today_target || target
+        const tgt = window.cpNumOr(r.today_target, target)
         const rb = r.return_block
         if (rb && Number(rb.absent_days) >= 2) {
           window.cpCelebrate('欢迎回来！离开 ' + window.cpFmtInt(rb.absent_days) + ' 天 +' + (r.points_earned || 0) + ' 分')
@@ -149,7 +149,7 @@
       } else {
         window.cpCelebrate(total >= target ? '已记 ' + total + ' · 今日目标已达成' : '已记 ' + total + ' / 目标 ' + target + ' · 还差 ' + Math.max(0, target - total))
       }
-      d.lastFeedback = r.ai_feedback || d.lastFeedback
+      d.lastFeedback = r.ai_feedback || ''
       d.chest = r.chest_points || 0
       d.shields = r.shields || 0
       this._nudgeNotify(r, ch, t.date)
@@ -274,7 +274,7 @@
   }
 
   V._finishCheckin = async function (r, ch, d, dateStr) {
-    d.lastFeedback = r.ai_feedback || d.lastFeedback
+    d.lastFeedback = r.ai_feedback || ''
     d.chest = r.chest_points || 0
     d.declaration = r.declaration || ''
     d.shields = r.shields || 0
