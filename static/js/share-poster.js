@@ -78,7 +78,7 @@ window.cpSharePoster = (function () {
     }
 
     ctx.textAlign = 'left'
-    ctx.fillStyle = '#818cf8'
+    ctx.fillStyle = '#65a30d'
     ctx.font = 'bold 22px sans-serif'
     ctx.fillText('星轨挑战', 40, 64)
 
@@ -113,7 +113,7 @@ window.cpSharePoster = (function () {
     const rx = 375, ry = 660, rr = 62
     const st = window.NexusUseProgress ? window.NexusUseProgress.computeStats({ done: ch.completed_days || 0, total: ch.total_days || 0 }) : null
     const pct = st ? st.percent / 100 : (ch.total_days ? Math.min(1, (ch.completed_days || 0) / ch.total_days) : 0)
-    ctx.strokeStyle = 'rgba(148,163,255,.15)'
+    ctx.strokeStyle = 'rgba(132,204,22,.15)'
     ctx.lineWidth = 12
     ctx.beginPath()
     ctx.arc(rx, ry, rr, 0, Math.PI * 2)
@@ -138,7 +138,7 @@ window.cpSharePoster = (function () {
       const ds = window.cpDateStr(d)
       const x = startX + gap * (6 - i)
       const st = checkedDates[ds]
-      ctx.fillStyle = st === 'checked' || st === 'completed' ? '#34d399' : st === 'frozen' ? '#818cf8' : st === 'mended' ? '#fbbf24' : 'rgba(148,163,255,.15)'
+      ctx.fillStyle = st === 'checked' || st === 'completed' ? '#34d399' : st === 'frozen' ? '#65a30d' : st === 'mended' ? '#fbbf24' : 'rgba(132,204,22,.15)'
       ctx.beginPath()
       ctx.arc(x, 790, dotR, 0, Math.PI * 2)
       ctx.fill()
@@ -158,7 +158,7 @@ window.cpSharePoster = (function () {
     ctx.font = '15px sans-serif'
     ctx.textAlign = 'center'
     ctx.fillText('扫码一起挑战', 648, 982)
-    ctx.fillStyle = '#818cf8'
+    ctx.fillStyle = '#65a30d'
     ctx.font = 'bold 17px sans-serif'
     ctx.textAlign = 'left'
     ctx.fillText('星轨挑战 · AI打卡教练', 40, 960)
@@ -258,7 +258,7 @@ window.cpSharePoster = (function () {
       const ds = window.cpDateStr(d)
       const x = startX + gap * (6 - i)
       const st = checkedDates[ds]
-      ctx.fillStyle = st === 'checked' || st === 'completed' ? '#34d399' : st === 'frozen' ? '#818cf8' : st === 'mended' ? '#fbbf24' : 'rgba(248,113,113,.4)'
+      ctx.fillStyle = st === 'checked' || st === 'completed' ? '#34d399' : st === 'frozen' ? '#65a30d' : st === 'mended' ? '#fbbf24' : 'rgba(248,113,113,.4)'
       ctx.beginPath()
       ctx.arc(x, 800, dotR, 0, Math.PI * 2)
       ctx.fill()

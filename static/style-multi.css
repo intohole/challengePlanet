@@ -55,7 +55,7 @@
 
 .cp-tap-chip { flex: 1; min-width: 64px; padding: 11px 8px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(15,23,42,.025); color: var(--text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s; }
 .cp-tap-chip i { font-size: 11px; margin-right: 3px; opacity: .7; }
-.cp-tap-chip:active { transform: scale(.94); background: rgba(99,102,241,.1); color: var(--primary); }
+.cp-tap-chip:active { transform: scale(.94); background: rgba(77,124,15,.1); color: var(--primary); }
 .cp-tap-chip.ghost { color: var(--text-muted); }
 .cp-tap-chip:disabled { opacity: .5; cursor: not-allowed; }
 
@@ -67,9 +67,9 @@
 .cp-heat-ym { font-size: 8px; color: var(--text-muted); display: flex; align-items: center; justify-content: flex-end; padding-right: 3px; }
 .cp-heat-d { font-size: 9px; color: var(--text-muted); text-align: center; }
 .cp-heat-cell { height: 14px; border-radius: 3px; background: rgba(15,23,42,.045); font-size: 9px; display: flex; align-items: center; justify-content: center; color: #fff; }
-.cp-heat-cell.lv1 { background: rgba(99,102,241,.25); }
-.cp-heat-cell.lv2 { background: rgba(99,102,241,.5); }
-.cp-heat-cell.lv3 { background: rgba(99,102,241,.75); }
+.cp-heat-cell.lv1 { background: rgba(77,124,15,.25); }
+.cp-heat-cell.lv2 { background: rgba(77,124,15,.5); }
+.cp-heat-cell.lv3 { background: rgba(77,124,15,.75); }
 .cp-heat-cell.lv4 { background: var(--amber); box-shadow: 0 0 6px rgba(245,158,11,.45); }
 .cp-heatmap-legend { display: flex; align-items: center; gap: 5px; margin-top: 10px; font-size: 9px; color: var(--text-muted); }
 .cp-heatmap-legend .cp-heat-cell { width: 12px; height: 12px; }
@@ -317,11 +317,11 @@
 .cp-ch-status { white-space: nowrap; }
 
 .cp-arv-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-.cp-arv-icon { flex: none; width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; background: rgba(99,102,241,.08); border: 1px solid var(--card-border); }
+.cp-arv-icon { flex: none; width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; background: rgba(77,124,15,.08); border: 1px solid var(--card-border); }
 .cp-arv-head-text { min-width: 0; }
 .cp-arv-title { font-size: 16px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .cp-arv-dates { margin-top: 3px; font-size: 12px; color: var(--text-secondary); }
-.cp-arv-ladder { padding: 12px 14px; border-radius: 12px; background: rgba(99,102,241,.05); border: 1px solid var(--card-border); margin-bottom: 12px; }
+.cp-arv-ladder { padding: 12px 14px; border-radius: 12px; background: rgba(77,124,15,.05); border: 1px solid var(--card-border); margin-bottom: 12px; }
 .cp-arv-ladder-nums { display: flex; align-items: baseline; justify-content: space-between; font-size: 14px; font-weight: 700; color: var(--text-primary); }
 .cp-arv-ladder-pct { color: var(--emerald); font-size: 15px; }
 .cp-arv-ladder-bar { height: 6px; border-radius: 999px; background: rgba(100,116,139,.15); overflow: hidden; margin: 8px 0 6px; }

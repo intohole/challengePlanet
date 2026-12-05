@@ -11,14 +11,14 @@
     const pct = dayIndex / totalDays
     if (pct < 0.25) return '#34D399'    // 适应期 — 绿色
     if (pct < 0.6) return '#F59E0B'     // 坚持期 — 琥珀色
-    return '#A78BFA'                     // 冲刺期 — 紫色
+    return '#84cc16'                     // 冲刺期 — 紫色
   }
 
   window.renderGalaxy = function (container, opts) {
     const total = Math.max(1, opts.total || 1)
     const completed = Math.max(0, opts.completed || 0)
     const streak = opts.streak || 0
-    const color = opts.color || '#818CF8'
+    const color = opts.color || '#65a30d'
     const icon = opts.icon || ''
     const pct = Math.min(1, completed / total)
     const cx = 120, cy = 120, orbit = 92, planetR = 48
@@ -38,8 +38,8 @@
           dots += '<circle cx="' + x + '" cy="' + y + '" r="7" fill="none" stroke="' + phaseColor + '" stroke-width="1" opacity="0.3"/>'
         }
       } else if (isToday) {
-        dots += '<circle class="galaxy-today-dot" cx="' + x + '" cy="' + y + '" r="5" fill="none" stroke="#818cf8" stroke-width="2.5"/>'
-        dots += '<circle class="galaxy-today-pulse" cx="' + x + '" cy="' + y + '" r="5" fill="none" stroke="rgba(129,140,248,.3)" stroke-width="4"/>'
+        dots += '<circle class="galaxy-today-dot" cx="' + x + '" cy="' + y + '" r="5" fill="none" stroke="#65a30d" stroke-width="2.5"/>'
+        dots += '<circle class="galaxy-today-pulse" cx="' + x + '" cy="' + y + '" r="5" fill="none" stroke="rgba(101,163,13,.3)" stroke-width="4"/>'
       } else {
         dots += '<circle class="galaxy-dot-future" cx="' + x + '" cy="' + y + '" r="3" fill="rgba(148,163,184,.15)"/>'
       }
@@ -56,7 +56,7 @@
       '<stop offset="100%" stop-color="' + shade(color, -60) + '"/>' +
       '</radialGradient>' +
       '<radialGradient id="ng" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0%" stop-color="rgba(129,140,248,.08)"/>' +
+      '<stop offset="0%" stop-color="rgba(101,163,13,.08)"/>' +
       '<stop offset="100%" stop-color="transparent"/>' +
       '</radialGradient>' +
       '</defs>' +

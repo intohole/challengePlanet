@@ -1,8 +1,8 @@
 /* ===== 背景层：大气极光星云 ===== */
 .cp-nebula { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .cp-nebula i { position: absolute; border-radius: 50%; filter: blur(72px); -webkit-filter: blur(72px); will-change: transform, opacity; }
-.cp-nebula .nb1 { width: 600px; height: 600px; left: -160px; top: -140px; background: radial-gradient(circle, rgba(129,140,248,.55), transparent 66%); animation: nb-a 26s ease-in-out infinite alternate; }
-.cp-nebula .nb2 { width: 520px; height: 520px; right: -140px; top: 6%; background: radial-gradient(circle, rgba(167,139,250,.5), transparent 64%); animation: nb-b 34s ease-in-out infinite alternate; }
+.cp-nebula .nb1 { width: 600px; height: 600px; left: -160px; top: -140px; background: radial-gradient(circle, rgba(101,163,13,.55), transparent 66%); animation: nb-a 26s ease-in-out infinite alternate; }
+.cp-nebula .nb2 { width: 520px; height: 520px; right: -140px; top: 6%; background: radial-gradient(circle, rgba(132,204,22,.5), transparent 64%); animation: nb-b 34s ease-in-out infinite alternate; }
 .cp-nebula .nb3 { width: 560px; height: 560px; left: 28%; bottom: -220px; background: radial-gradient(circle, rgba(52,211,153,.24), transparent 62%); animation: nb-c 40s ease-in-out infinite alternate; }
 .cp-nebula .nb4 { width: 420px; height: 420px; right: 26%; top: -120px; background: radial-gradient(circle, rgba(96,165,250,.22), transparent 60%); animation: nb-d 22s ease-in-out infinite alternate; }
 @keyframes nb-a { from { transform: translate(0,0) scale(1); } to { transform: translate(70px,50px) scale(1.14); } }
@@ -19,12 +19,12 @@
 
 /* ===== 漂浮星尘 ===== */
 .cp-dust { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.cp-dust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgba(165,180,252,.5); box-shadow: 0 0 6px rgba(129,140,248,.5); opacity: 0; animation: dust-rise linear infinite; }
+.cp-dust i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgba(165,180,252,.5); box-shadow: 0 0 6px rgba(101,163,13,.5); opacity: 0; animation: dust-rise linear infinite; }
 @keyframes dust-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .7; } 85% { opacity: .5; } 100% { transform: translateY(-110vh); opacity: 0; } }
 
 /* ===== 继续挑战按钮 ===== */
-.cp-continue-btn { position: relative; z-index: 1; width: 100%; margin-top: 15px; padding: 11px; border-radius: 12px; font-size: 13px; color: var(--text-secondary); background: rgba(129,140,248,.06); border: 1px solid var(--card-border); cursor: pointer; transition: all .25s; }
-.cp-continue-btn:hover { background: rgba(129,140,248,.14); color: var(--primary-light); border-color: rgba(129,140,248,.4); transform: translateY(-1px); }
+.cp-continue-btn { position: relative; z-index: 1; width: 100%; margin-top: 15px; padding: 11px; border-radius: 12px; font-size: 13px; color: var(--text-secondary); background: rgba(101,163,13,.06); border: 1px solid var(--card-border); cursor: pointer; transition: all .25s; }
+.cp-continue-btn:hover { background: rgba(101,163,13,.14); color: var(--primary-light); border-color: rgba(101,163,13,.4); transform: translateY(-1px); }
 
 @media (prefers-reduced-motion: reduce) {
   .cp-nebula i, .cp-star, .cp-shooting-star, .cp-dust i { animation: none !important; }
