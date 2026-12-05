@@ -3,11 +3,10 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 from nexus import get_current_user_id_required
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.database import get_db
-from app.models.reminder import ReminderPref
+from app.repositories.reminder_repository import ReminderPrefRepository
 
 router = APIRouter()
 
@@ -30,10 +29,7 @@ async def get_reminder_prefs(
     user_id: str = Depends(get_current_user_id_required),
     session: AsyncSession = Depends(get_db),
 ) -> ReminderPrefsResponse:
-    result = await session.execute(
-        select(ReminderPref).where(ReminderPref.user_id == user_id)
-    )
-    pref = result.scalar_one_or_none()
+    pref = await ReminderPrefRepository().get_by_user_id(session, user_id)
     if pref is None:
         return ReminderPrefsResponse()
     return ReminderPrefsResponse(remind_hour=pref.remind_hour, enabled=pref.enabled)
@@ -45,14 +41,8 @@ async def update_reminder_prefs(
     user_id: str = Depends(get_current_user_id_required),
     session: AsyncSession = Depends(get_db),
 ) -> ReminderPrefsResponse:
-    result = await session.execute(
-        select(ReminderPref).where(ReminderPref.user_id == user_id)
+    pref = await ReminderPrefRepository().upsert(
+        session, user_id, remind_hour=payload.remind_hour, enabled=payload.enabled,
     )
-    pref = result.scalar_one_or_none()
-    if pref is None:
-        pref = ReminderPref(user_id=user_id)
-        session.add(pref)
-    pref.remind_hour = payload.remind_hour
-    pref.enabled = payload.enabled
     await session.commit()
     return ReminderPrefsResponse(remind_hour=pref.remind_hour, enabled=pref.enabled)
