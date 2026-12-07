@@ -40,8 +40,7 @@ def main() -> int:
             real = hashlib.md5(body.encode()).hexdigest()[:10]
             check("prod asset 200+hash match: " + asset, c2 == 200 and real == h, f"{c2} {real}!={h}")
             if asset == "js/views/home-task.js":
-                check("prod statusBadgeOf live", "statusBadgeOf" in body, "missing")
-                check("prod copy points to FAB", "右下角" in body, "missing")
+                check("prod copy honest re-create", "随时新建" in body and "右下角" not in body, "missing")
             if asset == "js/views/home.js":
                 check("prod chip badge live", "st-" in body and "statusBadgeOf" in body, "missing")
     m = re.search(r"style-components\.css\?v=([^&]+)&h=([0-9a-f]+)", html)
