@@ -218,6 +218,7 @@ a[title="关于我们"], a[aria-label="关于我们"] { bottom: 150px !important
 .cp-tab i { font-size: 13px; }
 .cp-tab:active { transform: scale(.97); }
 .cp-tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 10px rgba(15,23,42,.08); }
+[data-theme="dark"] .cp-tab.active { background: #1E2844; color: var(--primary-light); box-shadow: 0 2px 10px rgba(0,0,0,.35); }
 .cp-progress-card { padding: 16px 12px; }
 .cp-progress-stats { padding: 14px; }
 
@@ -328,6 +329,21 @@ a[title="关于我们"], a[aria-label="关于我们"] { bottom: 150px !important
 .cp-archive-meta { font-size: 12px; color: var(--text-secondary, #6b7280); }
 .cp-grad-done .cp-btn-primary { margin-top: 12px; }
 .cp-ch-status.resting { color: var(--amber, #d97706); background: rgba(217,119,6,.1); }
+.cp-chip-badge.st-done { color: var(--emerald, #10B981); background: rgba(5,150,105,.1); display: inline-flex; align-items: center; gap: 3px; }
+.cp-chip-badge.st-grad { color: var(--amber); background: rgba(255,202,40,.12); display: inline-flex; align-items: center; gap: 3px; }
+.cp-hero-status { flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; }
+.cp-hero-status i { font-size: 10px; }
+.cp-hero-status.st-done { color: var(--emerald, #10B981); background: rgba(5,150,105,.1); }
+.cp-hero-status.st-grad { color: var(--amber); background: rgba(255,202,40,.12); }
+[data-theme="dark"] .cp-chip-badge.st-done,
+[data-theme="dark"] .cp-hero-status.st-done { color: #34D399; background: rgba(16,185,129,.16); }
+[data-theme="dark"] .cp-chip-badge.st-grad,
+[data-theme="dark"] .cp-hero-status.st-grad { color: #FBBF24; background: rgba(245,158,11,.16); }
+@media (max-width: 480px) {
+  .cp-hero-status { font-size: 10px; padding: 2px 8px; gap: 3px; }
+  .cp-hero-status i { font-size: 9px; }
+  .cp-ch-title-meta { font-size: 10px; padding: 2px 8px; }
+}
 .cp-rest-card { text-align: center; padding: 28px 20px; }
 .cp-rest-icon { font-size: 40px; margin-bottom: 10px; }
 .cp-rest-title { font-size: 17px; font-weight: 700; margin: 0 0 8px; }

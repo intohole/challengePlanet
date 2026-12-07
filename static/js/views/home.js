@@ -3,6 +3,11 @@ window.cpViews.home = (function () {
   const moodMap = { good: '😊 状态不错', normal: '😐 一般般', bad: '😔 有点难' }
   const moodEmoji = { good: '😊', normal: '😐', bad: '😔' }
 
+  const statusBadgeOf = function (ch) {
+    if (!ch) return null
+    if (ch.status === 'graduated') return { label: '已毕业', short: '毕业', icon: 'fa-graduation-cap', cls: 'grad' }
+    return ch.status === 'completed' ? { label: '已完成', short: '完成', icon: 'fa-circle-check', cls: 'done' } : null
+  }
   const V = {
     el: null,
     loadedFor: null,
@@ -42,6 +47,8 @@ window.cpViews.home = (function () {
       this._flushMarkdown()
       const nz = el.querySelector('#cp-nux-checkin')
       if (nz && window.cpNuxMount) window.cpNuxMount(nz)
+      const actChip = el.querySelector('.cp-ch-chip.active')
+      if (actChip && actChip.scrollIntoView) actChip.scrollIntoView({ inline: 'nearest', block: 'nearest' })
     },
 
     _pushMd(text) {
@@ -172,7 +179,8 @@ window.cpViews.home = (function () {
       ordered.forEach(c => {
         const cc = window.cpCat(c.category)
         const r = c.status === 'active' && c.rescue && c.rescue.missed_days
-        html += '<div class="cp-ch-chip' + (c.id === ch.id ? ' active' : '') + '" onclick="cpSelectChallenge(\'' + c.id + '\')"><i class="fas ' + (c.status === 'resting' ? 'fa-box-archive' : cc.icon) + '" style="color:' + cc.color + '"></i><span>' + window.cpEsc(window.cpTitleClean(c.title)) + '</span>' + (c.status === 'resting' ? '<span class="cp-chip-badge">🌙 告一段落</span>' : '') + (r ? '<span class="cp-chip-badge rescue">⚡断' + r + '天</span>' : '') + '<span class="cp-chip-badge">' + (c.completed_days || 0) + '/' + c.total_days + '</span></div>'
+        const st = statusBadgeOf(c)
+        html += '<div class="cp-ch-chip' + (c.id === ch.id ? ' active' : '') + '" onclick="cpSelectChallenge(\'' + c.id + '\')"><i class="fas ' + (c.status === 'resting' ? 'fa-box-archive' : cc.icon) + '" style="color:' + cc.color + '"></i><span>' + window.cpEsc(window.cpTitleClean(c.title)) + '</span>' + (c.status === 'resting' ? '<span class="cp-chip-badge">🌙 告一段落</span>' : '') + (st ? '<span class="cp-chip-badge st-' + st.cls + '"><i class="fas ' + st.icon + '" aria-hidden="true"></i>' + st.short + '</span>' : '') + (r ? '<span class="cp-chip-badge rescue">⚡断' + r + '天</span>' : '') + '<span class="cp-chip-badge">' + (c.completed_days || 0) + '/' + c.total_days + '</span></div>'
       })
       html += '</div>'
       return html
@@ -233,7 +241,8 @@ window.cpViews.home = (function () {
       }
       html += this._chips(s, ch)
 
-      html += '<div class="glass-card cp-hero cp-ch-titlebar"><div class="cp-ch-title-main"><div class="cp-hero-title">' + (ch.icon ? ch.icon + ' ' : '') + window.cpEsc(window.cpTitleClean(ch.title)) + '</div>' + (ch.total_days ? '<span class="cp-ch-title-meta"><i class="fas fa-flag-checkered"></i> ' + (ch.completed_days || 0) + '/' + ch.total_days + ' 天</span>' : '') + '<div class="cp-hero-actions">' + (ch.status === 'active' ? '<button class="cp-hero-share-btn" title="放弃挑战" aria-label="放弃挑战" onclick="cpViews.home.abandonCurrent()"><i class="fas fa-flag"></i></button>' : '') + (ch.share_token ? '<button class="cp-hero-share-btn" title="复制分享链接" aria-label="复制分享链接" onclick="cpViews.home.openShareConfig()"><i class="fas fa-link"></i></button>' : '') + '<button class="cp-hero-share-btn cp-hero-companion-btn" title="AI 伴学" aria-label="AI 伴学" onclick="cpCompanion.open()"><i class="fas fa-robot"></i></button></div></div></div>'
+      const st = statusBadgeOf(ch)
+      html += '<div class="glass-card cp-hero cp-ch-titlebar"><div class="cp-ch-title-main"><div class="cp-hero-title">' + (ch.icon ? ch.icon + ' ' : '') + window.cpEsc(window.cpTitleClean(ch.title)) + '</div>' + (st ? '<span class="cp-hero-status st-' + st.cls + '" data-testid="hero-status" title="' + st.label + '"><i class="fas ' + st.icon + '" aria-hidden="true"></i>' + st.short + '</span>' : '') + (ch.total_days ? '<span class="cp-ch-title-meta"><i class="fas fa-flag-checkered"></i> ' + (ch.completed_days || 0) + '/' + ch.total_days + ' 天</span>' : '') + '<div class="cp-hero-actions">' + (ch.status === 'active' ? '<button class="cp-hero-share-btn" title="放弃挑战" aria-label="放弃挑战" onclick="cpViews.home.abandonCurrent()"><i class="fas fa-flag"></i></button>' : '') + (ch.share_token ? '<button class="cp-hero-share-btn" title="复制分享链接" aria-label="复制分享链接" onclick="cpViews.home.openShareConfig()"><i class="fas fa-link"></i></button>' : '') + '<button class="cp-hero-share-btn cp-hero-companion-btn" title="AI 伴学" aria-label="AI 伴学" onclick="cpCompanion.open()"><i class="fas fa-robot"></i></button></div></div></div>'
 
       if (d.loading && !d.today) return html + this._skeleton() + '</div>'
       if (d.error) html += '<div class="cp-error-box"><i class="fas fa-circle-exclamation"></i><span>' + window.cpEsc(d.error) + '</span><button class="cp-btn-ghost" onclick="cpViews.home.load()">重试</button></div>'

@@ -52,7 +52,7 @@
           : '<p class="cp-task-desc">' + days + ' 天，一点没剩。这份战绩已永久保留，在「我的」页随时回看。</p><button class="cp-btn-ghost cp-block" onclick="switchView(\'me\')"><i class="fas fa-box-archive" aria-hidden="true"></i> 去我的页回看</button>'
         return '<div class="glass-card cp-task-card cp-grad-done"><div class="cp-grad-emblem"><i class="fas fa-graduation-cap" aria-hidden="true"></i></div><p class="cp-task-title">减量阶梯毕业</p>' + ladderLine + lastTxt + '</div>'
       }
-      return '<div class="glass-card cp-task-card"><p class="cp-task-title">' + (ch.status === 'completed' ? '🎉 挑战完成，太棒了！' : '挑战已结束，打卡战绩已保留') + '</p><p class="cp-task-desc">可在「我的」页创建新挑战，继续保持节奏。</p></div>'
+      return '<div class="glass-card cp-task-card"><p class="cp-task-title">' + (ch.status === 'completed' ? '🎉 挑战完成，太棒了！' : '挑战已结束，打卡战绩已保留') + '</p><p class="cp-task-desc">想开始下一段旅程，随时新建；这段战绩在「我的」页随时回看。</p></div>'
     }
     if (!t) {
       if (ch.start_date && ch.start_date > window.cpTodayStr()) return '<div class="glass-card cp-task-card"><p class="cp-task-title">挑战尚未开始</p><p class="cp-task-desc">将于 ' + ch.start_date + ' 正式开始，先去准备一下吧。</p></div>'
