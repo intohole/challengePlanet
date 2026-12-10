@@ -1,12 +1,7 @@
-"""vendor: 冻结自 nexus-backend@8a9cb85^ nexus/chat（2026-11-26 退役轮）；禁就地演化，仅安全修；challengePlanet chatkit 现代化挂账业务线轮。"""
+"""nexus.chatkit 薄壳（r317 单源收归；语义冻结面，消费面与 patch 面路径保真）。"""
 
-from app.chatkit.middleware.base import BaseChatMiddleware, ChatMiddleware
-from app.chatkit.middleware.cost import CostMiddleware
-from app.chatkit.middleware.history import HistoryMiddleware
-from app.chatkit.middleware.memory import MemoryMiddleware
-from app.chatkit.middleware.rate_limit import RateLimitMiddleware
-from app.chatkit.middleware.safety import SafetyMiddleware
-from app.chatkit.middleware.title import TitleMiddleware
+from nexus.chatkit.middleware import ChatMiddleware, BaseChatMiddleware, HistoryMiddleware, TitleMiddleware  # noqa: F401
+from nexus.chatkit.middleware import MemoryMiddleware, RateLimitMiddleware, CostMiddleware, SafetyMiddleware  # noqa: F401
 
 __all__ = [
     "ChatMiddleware",
