@@ -35,6 +35,13 @@
     const dis = d.dietChecking ? 'disabled' : ''
     let html = '<div class="glass-card cp-diet-area">'
     html += '<div class="cp-section-title"><i class="fas fa-utensils" style="color:var(--primary-light)"></i> 记录这一餐</div>'
+    html += '<div class="cp-pick-btns cp-diet-slot-row">'
+    const slots = [{ k: '', l: '不标' }, { k: 'breakfast', l: '🌅 早' }, { k: 'lunch', l: '☀️ 午' }, { k: 'dinner', l: '🌙 晚' }, { k: 'snack', l: '🍪 加餐' }]
+    slots.forEach(sl => {
+      const sel = (d.dietSlot || '') === sl.k ? ' active' : ''
+      html += '<button class="cp-pick-btn" ' + dis + ' onclick="cpViews.home.setDietSlot(\'' + sl.k + '\')">' + sl.l + '</button>'
+    })
+    html += '</div>'
     html += '<div id="cp-nux-diet-cam"></div>'
     setTimeout(() => { V._mountDietCam() }, 50)
     html += '<div class="cp-diet-or">或直接描述这一餐</div>'
@@ -155,6 +162,11 @@
   }
 
   V.setDietDesc = function (val) { this.data.dietDesc = val || '' }
+
+  V.setDietSlot = function (k) {
+    this.data.dietSlot = k || ''
+    this.rerender()
+  }
   V.setWeight = function (val) { this.data.weightInput = val || '' }
   V.setSportType = function (val) { this.data.sportType = val || ''; this.rerender() }
   V.setSportMinutes = function (val) { this.data.sportMinutes = val || '' }
@@ -230,7 +242,7 @@
     d.dietChecking = true
     this.rerender()
     try {
-      const rr = await window.cpApi.checkin(ch.id, { value: kcal, reflection: reflection, mood: this._dietMood(res) })
+      const rr = await window.cpApi.checkin(ch.id, { value: kcal, reflection: reflection, mood: this._dietMood(res), context_tag: d.dietSlot || '' })
       window.cpCelebrate('已记下这一餐 ' + kcal + ' 千卡 +' + (rr.points_earned || 0) + ' 分')
       d.dietResult = null
       d.dietDesc = ''

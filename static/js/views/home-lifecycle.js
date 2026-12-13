@@ -134,7 +134,7 @@
     const mercy = d.mercy || {}
     const tt = (t && t.task_type) || ch.task_type || 'binary'
     const active = ch.status === 'active'
-    const isDeco = ch.decompose_mode === 'time_slot' || tt === 'step' || tt === 'counter' || tt === 'timer'
+    const isDeco = ch.decompose_mode === 'time_slot' || tt === 'counter' || tt === 'timer'
     const props = {
       title: ch.title || '',
       icon: ch.icon || '🔥',

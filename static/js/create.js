@@ -39,6 +39,7 @@ window.cpCreate = (function () {
     c.weightKg = 70
     c.goalWeight = 60
     c.activityLevel = 2
+    c.quiz = { show: false, q1: 0, q2: 0, q3: 0, q4: 0, applied: false }
   }
 
   const C = {
@@ -62,7 +63,15 @@ window.cpCreate = (function () {
 
     selectScene(sceneId) {
       const c = st()
+      const prev = c.sceneTemplate
       c.sceneTemplate = c.sceneTemplate === sceneId ? '' : sceneId
+      if (c.sceneTemplate === 'english' && !c.periodTarget) {
+        c.periodTarget = 20
+        c.periodUnit = '词'
+      } else if (prev === 'english' && c.periodTarget === 20 && c.periodUnit === '词') {
+        c.periodTarget = 0
+        c.periodUnit = '分钟'
+      }
       this.applySceneLadder()
     },
 
@@ -354,7 +363,7 @@ window.cpCreate = (function () {
     deriveTaskType(p, scene) {
       if (scene && scene.task_type === 'diet') return 'diet'
       if (scene && ['word', 'recite'].indexOf(scene.task_type) >= 0) return scene.task_type
-      if (p && p.task_type && ['binary', 'counter', 'timer', 'step', 'text', 'choice'].indexOf(p.task_type) >= 0) return p.task_type
+      if (p && p.task_type && ['binary', 'counter', 'timer', 'text'].indexOf(p.task_type) >= 0) return p.task_type
       if (!p || typeof p !== 'object') return (scene && scene.task_type) || 'binary'
       if (p.decompose_mode === 'time_slot') return 'counter'
       const target = Number(p.target_value) || 0

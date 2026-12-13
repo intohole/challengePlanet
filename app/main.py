@@ -27,13 +27,16 @@ from app.api.archives import router as archives_router
 from app.api.brief import router as brief_router
 from app.api.challenge import router as challenge_router
 from app.api.checkin import router as checkin_router
+from app.api.craving import router as craving_router
 from app.api.diet import router as diet_router
 from app.api.ladder import router as ladder_router
+from app.api.mission import router as mission_router
 from app.api.points import router as points_router
 from app.api.probe import register_probe
 from app.api.recall import router as recall_router
 from app.api.reminder import router as reminder_router
 from app.api.report import router as report_router
+from app.api.scenes import router as scenes_router
 from app.chatkit.engine import ChatEngine
 from app.chatkit.middleware.memory import MemoryMiddleware
 from app.chatkit.router import chat_router
@@ -157,10 +160,13 @@ app.include_router(report_router, prefix=API_PREFIX + "/challenges")
 app.include_router(adaptive_router, prefix=API_PREFIX + "/challenges")
 app.include_router(reminder_router, prefix=API_PREFIX + "/challenges")
 app.include_router(ladder_router, prefix=API_PREFIX + "/challenges")
+app.include_router(mission_router, prefix=API_PREFIX + "/challenges")
+app.include_router(craving_router, prefix=API_PREFIX + "/challenges")
 app.include_router(points_router, prefix=API_PREFIX)
 app.include_router(archives_router, prefix=API_PREFIX)
 app.include_router(brief_router, prefix=API_PREFIX + "/brief")
 app.include_router(recall_router, prefix=API_PREFIX)
+app.include_router(scenes_router, prefix=API_PREFIX)
 challenge_chat_engine = (
     ChatEngine(db_engine)
     .register("challengePlanet", challenge_chat_handler)

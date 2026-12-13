@@ -113,16 +113,34 @@ _TEMPLATES: dict[str, SceneTemplate] = {
         name="戒断",
         icon="🚭",
         color="#ef4444",
-        description="戒除坏习惯的传统打卡，每日成功或失败",
-        task_type="binary",
-        default_target=1.0,
-        unit="次",
-        steps=[],
-        difficulty_curve="维持戒断状态，天数累计即为成就",
+        description="每抽一根记一笔，目标是逐日递减到 0",
+        task_type="counter",
+        default_target=20.0,
+        unit="根",
+        steps=["想抽时，先点一下记录这一根", "对照今日上限控制节奏", "记录每一天的进步"],
+        difficulty_curve="减量阶梯，从当前量逐日递减到目标",
         sample_prompts=[
-            "我要戒烟30天",
+            "戒烟：每天20根，每周减2根",
+            "戒奶茶：从每天2杯减到0",
             "戒掉熬夜66天",
-            "21天戒糖计划",
+            "我要戒烟30天",
+        ],
+    ),
+    "diet": SceneTemplate(
+        scene_id="diet",
+        name="减重",
+        icon="⚖️",
+        color="#0ea5e9",
+        description="控制每日摄入，科学减重",
+        task_type="diet",
+        default_target=300.0,
+        unit="千卡",
+        steps=["记录三餐", "控制摄入在目标内", "记录体重变化"],
+        difficulty_curve="热量缺口稳定，体重每周温和下降",
+        sample_prompts=[
+            "30天减重3公斤",
+            "66天饮食控制科学减脂",
+            "每天控制摄入300千卡缺口",
         ],
     ),
     "water": SceneTemplate(
@@ -263,6 +281,17 @@ _TEMPLATES: dict[str, SceneTemplate] = {
     ),
 }
 
+_QUICK_TEMPLATES: list[dict[str, object]] = [
+    {"title": "戒烟挑战", "category": "quit", "days": 42, "icon": "🚭", "desc": "抽一根记一根，目标逐日递减到 0", "scene": "quit"},
+    {"title": "每天读书30分钟", "category": "learn", "days": 66, "icon": "📚", "desc": "用66天养成终身阅读习惯", "scene": "reading"},
+    {"title": "坚持跑步", "category": "fitness", "days": 21, "icon": "🏃", "desc": "从1公里到5公里，循序渐进", "scene": "running"},
+    {"title": "早睡早起", "category": "build", "days": 21, "icon": "🌙", "desc": "21天重建作息节律", "scene": "morning"},
+    {"title": "每日冥想", "category": "mind", "days": 21, "icon": "🧘", "desc": "每天10分钟正念练习", "scene": "meditation"},
+    {"title": "每日感恩", "category": "mind", "days": 21, "icon": "🙏", "desc": "每天记录3件感恩的事", "scene": "gratitude"},
+]
+
+QUICK_TEMPLATES: list[dict[str, object]] = _QUICK_TEMPLATES
+
 
 class SceneService:
     def __init__(self) -> None:
@@ -271,27 +300,23 @@ class SceneService:
     def get_scene(self, scene_id: str) -> SceneTemplate | None:
         return self._templates.get(scene_id)
 
-    def get_progressive_target(
-        self, scene_id: str, day: int, duration_days: int
-    ) -> float:
-        template = self._templates.get(scene_id)
-        if template is None:
-            logger.warning("progressive target requested for unknown scene: %s", scene_id)
-            return 0.0
-        base = template.default_target
-        if duration_days <= 0:
-            return round(base, 2)
-        if template.task_type in ("binary", "text"):
-            return round(base, 2)
-        phase1_end = max(1, duration_days * 0.2)
-        phase2_end = max(phase1_end + 1, duration_days * 0.8)
-        if day <= phase1_end:
-            factor = 0.5 + 0.2 * ((day - 1) / max(1, phase1_end - 1))
-        elif day <= phase2_end:
-            progress = (day - phase1_end) / max(1, phase2_end - phase1_end)
-            factor = 0.7 + 0.3 * progress
-        else:
-            factor = 1.0
-        factor = max(0.5, min(1.0, factor))
-        return round(base * factor, 2)
+    def list_scenes(self) -> list[dict[str, object]]:
+        scenes: list[dict[str, object]] = []
+        for t in self._templates.values():
+            scenes.append({
+                "id": t.scene_id,
+                "name": t.name,
+                "icon": t.icon,
+                "color": t.color,
+                "task_type": t.task_type,
+                "unit": t.unit,
+                "desc": t.description,
+                "default_target": t.default_target,
+                "samples": list(t.sample_prompts),
+                "steps": list(t.steps),
+            })
+        return scenes
+
+    def list_quick_templates(self) -> list[dict[str, object]]:
+        return [dict(t) for t in _QUICK_TEMPLATES]
 

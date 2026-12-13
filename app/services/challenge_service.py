@@ -335,14 +335,16 @@ class ChallengeService:
         if absence is not None:
             absence["today_checked"] = len(today_checkins) > 0
             absence["can_shift"] = challenge.status == "active"
+        from app.services.mission_service import today_mission
         from app.services.return_service import active_return_state
 
         return_state = await active_return_state(session, challenge, today)
+        mission = await today_mission(session, challenge, day_number) if day_number >= 1 and challenge.status == "active" else None
         return build_today_payload(
             challenge, challenge_id, day_number, today, task,
             today_checkins, today_total, today_target, dynamic_baseline,
             stats, progress, aggregates, forecast, journey, slip, absence,
-            return_state=return_state,
+            return_state=return_state, mission=mission,
         )
 
     def _parse_plan(self, ai_plan: str | None) -> list[dict[str, object]]:

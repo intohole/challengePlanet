@@ -11,10 +11,10 @@ window.cpViews.home = (function () {
   const V = {
     el: null,
     loadedFor: null,
-    data: { today: null, checkins: [], mercy: null, weekly: null, guidance: null, insightRunning: false, insightText: '', insightError: '', loading: false, error: '', checking: false, lastFeedback: '', chest: 0, declaration: '', shields: 0, adaptive: null, taskValue: 0, taskSteps: [], textValue: '', contextTag: '', moodTag: '', fbStreaming: false, fbPending: null, fbTried: 0, activeTab: 'today', dietTarget: null, weightTrend: null, dietDesc: '', dietResult: null, dietChecking: false, dietImage: '', weightInput: '', wordCards: [], wordIdx: 0, wordSeen: 0, wordKnown: 0, wordBlur: 0, wordForgot: 0, wordRevealed: false, wordLoading: false, wordCardsDay: 0, wordNewTotal: 0, wordReviewTotal: 0, wordReviewToday: [], wordSessionKey: '', poem: null, poemLoading: false, poemShow: false, pmRunning: false, pmLeft: 1500, pmPhase: 'work', stRunning: false, stElapsed: 0, progLoaded: false, prevChecked: null },
+    data: { today: null, checkins: [], mercy: null, weekly: null, guidance: null, insightRunning: false, insightText: '', insightError: '', loading: false, error: '', checking: false, lastFeedback: '', chest: 0, declaration: '', shields: 0, adaptive: null, taskValue: 0, textValue: '', contextTag: '', moodTag: '', missionBusy: false, sos: null, dietSlot: '', fbStreaming: false, fbPending: null, fbTried: 0, activeTab: 'today', dietTarget: null, weightTrend: null, dietDesc: '', dietResult: null, dietChecking: false, dietImage: '', weightInput: '', wordCards: [], wordIdx: 0, wordSeen: 0, wordKnown: 0, wordBlur: 0, wordForgot: 0, wordRevealed: false, wordLoading: false, wordCardsDay: 0, wordNewTotal: 0, wordReviewTotal: 0, wordReviewToday: [], wordSessionKey: '', poem: null, poemLoading: false, poemShow: false, pmRunning: false, pmLeft: 1500, pmPhase: 'work', stRunning: false, stElapsed: 0, progLoaded: false, prevChecked: null },
 
     _freshData(loading) {
-      return { today: null, checkins: [], mercy: null, weekly: null, guidance: null, insightRunning: false, insightText: '', insightError: '', loading: !!loading, error: '', checking: false, lastFeedback: '', chest: 0, declaration: '', shields: 0, adaptive: null, taskValue: 0, taskSteps: [], textValue: '', contextTag: '', moodTag: '', fbStreaming: false, fbPending: null, fbTried: 0, activeTab: 'today', dietTarget: null, weightTrend: null, dietDesc: '', dietResult: null, dietChecking: false, dietImage: '', weightInput: '', wordCards: [], wordIdx: 0, wordSeen: 0, wordKnown: 0, wordBlur: 0, wordForgot: 0, wordRevealed: false, wordLoading: false, wordCardsDay: 0, wordNewTotal: 0, wordReviewTotal: 0, wordReviewToday: [], wordSessionKey: '', poem: null, poemLoading: false, poemShow: false, pmRunning: false, pmLeft: 1500, pmPhase: 'work', stRunning: false, stElapsed: 0, progLoaded: false, prevChecked: null }
+      return { today: null, checkins: [], mercy: null, weekly: null, guidance: null, insightRunning: false, insightText: '', insightError: '', loading: !!loading, error: '', checking: false, lastFeedback: '', chest: 0, declaration: '', shields: 0, adaptive: null, taskValue: 0, textValue: '', contextTag: '', moodTag: '', missionBusy: false, sos: null, dietSlot: '', fbStreaming: false, fbPending: null, fbTried: 0, activeTab: 'today', dietTarget: null, weightTrend: null, dietDesc: '', dietResult: null, dietChecking: false, dietImage: '', weightInput: '', wordCards: [], wordIdx: 0, wordSeen: 0, wordKnown: 0, wordBlur: 0, wordForgot: 0, wordRevealed: false, wordLoading: false, wordCardsDay: 0, wordNewTotal: 0, wordReviewTotal: 0, wordReviewToday: [], wordSessionKey: '', poem: null, poemLoading: false, poemShow: false, pmRunning: false, pmLeft: 1500, pmPhase: 'work', stRunning: false, stElapsed: 0, progLoaded: false, prevChecked: null }
     },
 
     render(el, quiet) {
@@ -37,6 +37,7 @@ window.cpViews.home = (function () {
         html += this._main(s)
       }
       html += '</div>'
+      html += this.sosPanel()
       if (window.cpNuxTeardown) window.cpNuxTeardown()
       el.innerHTML = html
       const gx = el.querySelector('#galaxy-box')
@@ -72,8 +73,10 @@ window.cpViews.home = (function () {
     onShow() { this.load() },
 
     rerender() {
-      if (!this.el || window.appState.view !== 'home') return
-      this.render(this.el, true)
+      const el = document.getElementById('view-root')
+      if (!el || window.appState.view !== 'home') return
+      this.el = el
+      this.render(el, true)
     },
 
     async load() {
@@ -90,11 +93,12 @@ window.cpViews.home = (function () {
       const safe = p => p.catch(() => null)
       const isDiet = ch.task_type === 'diet'
       const inactive = ch.status !== 'active'
+      const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))])
       const [today, guidance, dietTarget, weightTrend] = await Promise.all([
-        window.cpApi.today(ch.id).catch(e => { this._todayErr = e; return null }),
-        inactive ? Promise.resolve(null) : safe(window.cpApi.get('/challenges/' + ch.id + '/guidance')),
-        isDiet ? safe(window.cpApi.get('/challenges/' + ch.id + '/diet/target')) : Promise.resolve(null),
-        isDiet ? safe(window.cpApi.get('/challenges/' + ch.id + '/weight/trend')) : Promise.resolve(null),
+        withTimeout(window.cpApi.get('/challenges/' + ch.id + '/today').catch(e => { this._todayErr = e; return null }), 10000),
+        inactive ? Promise.resolve(null) : withTimeout(safe(window.cpApi.get('/challenges/' + ch.id + '/guidance')), 6000),
+        isDiet ? withTimeout(safe(window.cpApi.get('/challenges/' + ch.id + '/diet/target')), 8000) : Promise.resolve(null),
+        isDiet ? withTimeout(safe(window.cpApi.get('/challenges/' + ch.id + '/weight/trend')), 8000) : Promise.resolve(null),
       ])
       if (seq !== this._loadSeq || this.loadedFor !== ch.id || s.current !== ch) return
       const d = this.data

@@ -82,6 +82,9 @@ async def _item_of(
     valid_dates = await load_valid_dates(session, cid)
     day_number = day_number_of(str(challenge.start_date), today)
     state = await brief_return_state(session, challenge, today) or {}
+    from app.services.mission_service import mission_for_day
+
+    mission = mission_for_day(challenge, day_number)
     return {
         "id": cid,
         "title": str(challenge.title or ""),
@@ -93,6 +96,7 @@ async def _item_of(
         "streak": calc_streak(valid_dates, today),
         "day_number": day_number,
         "today_cap": daily_target(challenge, day_number),
+        "mission": {"title": str(mission["title"]), "minutes": int(mission["minutes"])} if mission else None,
         "return_ctx": {
             "gap_days": state.get("gap_days"),
             "return_day": state.get("return_day"),

@@ -8,13 +8,13 @@ window.api = new NexusApi({
     window.location.href = window.cpPrefix + '/login'
   }
 })
-const { createApp, reactive } = Vue
+const { createApp, reactive, computed } = Vue
 
 window.cpNumOr = (v, fb) => { const n = Number(v); return Number.isFinite(n) ? n : fb }
 
 window.cpApi = {
   unwrap: p => p.then(r => (r && r.data !== undefined ? r.data : r)),
-  get: url => window.cpApi.unwrap(window.api.get(url)),
+  get: (url, params, opts) => window.cpApi.unwrap(window.api.get(url, params || {}, opts)),
   post: (url, payload) => window.cpApi.unwrap(window.api.post(url, payload || {})),
   patch: (url, payload) => window.cpApi.unwrap(window.api.patch(url, payload || {})),
   put: (url, payload) => window.cpApi.unwrap(window.api.put(url, payload || {})),
@@ -55,7 +55,19 @@ const state = reactive({
   companionQueue: { position: 0, wait: 0 },
   endModal: { show: false, id: 0, title: '', busy: false },
   archiveView: { show: false, data: null },
+  scenes: [],
+  quickTemplates: [],
 })
+
+async function loadScenes() {
+  const d = await window.cpApi.get('/scenes')
+  state.scenes = Array.isArray(d.scenes) ? d.scenes : []
+  state.quickTemplates = Array.isArray(d.quick_templates) ? d.quick_templates : []
+  window.cpScenes = state.scenes
+  window.cpSceneMap = {}
+  state.scenes.forEach(s => { window.cpSceneMap[s.id] = s })
+  window.cpTemplates = state.quickTemplates
+}
 window.appState = state
 
 window.cpEsc = s => window.NexusUtils.escapeHtml(s)
@@ -322,7 +334,7 @@ const cpApp = createApp({
       }, 400)
       return {
       state,
-      cpScenes: window.cpScenes,
+      cpScenes: computed(() => state.scenes),
       cpTaskTypeLabel: window.cpTaskTypeLabel,
       home: window.cpViews.home,
       cr: window.cpCreate,
@@ -342,47 +354,19 @@ const cpApp = createApp({
       endJourneyPurge: window.cpEndJourneyPurge,
       closeArchive: window.cpCloseArchive,
       cpFmtNum: window.cpFmtNum,
-      archiveMilestones: a => {
-        const labels = { 50: '累计少抽 50 根', 100: '累计少抽 100 根', 200: '累计少抽 200 根', 500: '累计少抽 500 根', 1000: '累计少抽 1000 根' }
-        return (a.milestones || []).map(k => ({ key: k, label: labels[String(k).replace('avoided_', '')] || String(k) }))
-      },
-      archivePct: a => {
-        const b = Number(a.baseline) || 0
-        const f = Number(a.final_cap) || 0
-        return b > 0 && f < b ? Math.max(1, Math.round((b - f) / b * 100)) : 0
-      },
+      archiveMilestones: a => window.cpCreate.archiveMilestones(a),
+      archivePct: a => window.cpCreate.archivePct(a),
       genRatio,
-      genStatus: () => {
-        const total = state.create.genTotal || 0
-        const r = genRatio()
-        if (r < 0.3) return '正在理解你的目标，设计专属计划…'
-        if (r < 0.7) return '正在编排' + (total ? ' ' + total + ' 天' : '') + '的逐日节奏…'
-        if (r < 0.9) return '正在安排稳扎稳打的巩固期…'
-        return '正在收尾，准备出发'
-      },
-      milestoneNodes: () => {
-        const c = state.create
-        const days = c.editDays || c.genTotal || (c.plan.length ? c.plan[c.plan.length - 1].day : 0)
-        if (!days || days < 7) return days === 1 ? [{ day: 1, label: '出发' }] : []
-        const all = []
-        for (let d = 7; d < days; d += 7) all.push(d)
-        let picked = all
-        if (all.length > 6) {
-          const gap = Math.ceil(all.length / 6)
-          picked = all.filter((_, i) => i % gap === 0)
-        }
-        const nodes = picked.map(d => ({ day: d, label: '回顾·盘点' }))
-        nodes.unshift({ day: 1, label: '出发' })
-        if (days > 1) nodes.push({ day: days, label: '收官冲刺' })
-        return nodes
-      },
+      genStatus: () => window.cpCreate.genStatus(genRatio()),
+      milestoneNodes: () => window.cpCreate.milestoneNodes(),
     }
   },
-  mounted() {
+  async mounted() {
     if (!window.NexusUtils.createDualStorage().getItem('uc_access_token')) {
       window.location.href = window.cpPrefix + '/login'
       return
     }
+    await loadScenes().catch(() => {})
     switchView('home')
     loadChallenges().then(() => {
       state.booted = true

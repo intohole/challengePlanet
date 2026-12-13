@@ -62,9 +62,6 @@
       const has = (t.today_checkins || []).length > 0
       return '<div class="cp-extra-row"><button class="cp-extra-chip' + (this._panel === 'quick' ? ' active' : '') + '" ' + dis + ' onclick="cpViews.home.togglePanel(\'quick\')"><i class="fas fa-pen"></i>' + (isDecrease ? '记一笔' : '记实际值') + '</button>' + (has ? '<button class="cp-extra-chip' + (this._panel === 'undo' ? ' active' : '') + '" ' + dis + ' onclick="cpViews.home.togglePanel(\'undo\')"><i class="fas fa-rotate-left"></i>撤销上一笔</button>' : '') + mini + '</div>' + this._panelBody(tt, t, ch, dis)
     }
-    if (tt === 'step') {
-      return '<button class="cp-extra-chip' + (this._panel === 'steps' ? ' active' : '') + '" ' + dis + ' onclick="cpViews.home.togglePanel(\'steps\')"><i class="fas fa-list-check"></i>分步清单</button>' + this._panelBody(tt, t, ch, dis)
-    }
     if (tt === 'text') {
       if (done) return '<div class="cp-extra-row"></div>'
       return '<div class="cp-extra-row"><button class="cp-extra-chip' + (this._panel === 'text' ? ' active' : '') + '" ' + dis + ' onclick="cpViews.home.togglePanel(\'text\')"><i class="fas fa-pen-nib"></i>写几句</button></div>' + this._panelBody(tt, t, ch, dis)
@@ -82,10 +79,6 @@
     const key = this._panel
     if (!key) return ''
     if (key === 'quick') return this._quickPanel(tt, t, ch, dis)
-    if (key === 'steps') {
-      if (!(t.task_steps && t.task_steps.length)) return ''
-      return this._stepPanel(t, dis)
-    }
     if (key === 'pm') {
       if (!((ch && ch.scene_template === 'pomodoro') || (ch && ch.task_type === 'timer' && ch.scene_template === 'pomodoro'))) return ''
       return window.cpExtraPanelRender ? window.cpExtraPanelRender('pm', tt, t, ch, dis) : ''
@@ -113,25 +106,23 @@
     return html
   }
 
-  V._stepPanel = function (t, dis) {
-    const d = this.data
-    const steps = t.task_steps || []
-    let h = '<div class="cp-extra-panel"><div class="cp-step-list">'
-    steps.forEach(st => {
-      const done = d.taskSteps.includes(st)
-      h += '<div class="cp-step-item' + (done ? ' done' : '') + '" onclick="cpViews.home.toggleStep(\'' + encodeURIComponent(st) + '\')"><span class="cp-step-check">' + (done ? '✓' : '○') + '</span><span class="cp-step-text">' + window.cpEsc(st) + '</span></div>'
-    })
-    h += '</div><button class="cp-btn-checkin"' + (d.taskSteps.length === 0 ? ' disabled' : '') + ' ' + dis + ' onclick="cpViews.home.doMultiCheckin()"><i class="fas fa-list-check"></i> 打卡完成 (' + d.taskSteps.length + '/' + steps.length + ')</button></div>'
-    return h
+  const TEXT_PROMPTS = {
+    writing: ['今天最想写下的一句话是什么？', '此刻脑子里盘旋的想法，别管文笔，先写下来', '如果这段文字要给一年后的自己看，你会写什么？'],
+    gratitude: ['今天有哪 3 件小事值得感谢？', '今天谁帮了你，哪怕很小的一件事？', '此刻你身体里最舒服的感受是什么？'],
+    default: ['写几句此刻的想法，以后回看会感动自己', '今天发生了什么值得记下来的瞬间？', '随便写点什么，写下来就是赢了'],
   }
 
   V._textPanel = function (t, dis) {
     const d = this.data
+    const ch = window.appState.current
     const target = t.task_target || 0
     const unit = window.cpEsc(t.task_unit || '字')
     const len = (d.textValue || '').length
+    const scene = (ch && ch.scene_template) || ''
+    const bank = TEXT_PROMPTS[scene] || TEXT_PROMPTS.default
+    const prompt = bank[(Number(t && t.day_number) || 1) % bank.length]
     let h = '<div class="cp-extra-panel"><div class="cp-text-area">'
-    h += '<textarea class="cp-text-input" ' + dis + ' placeholder="写几句此刻的想法，以后回看会感动自己..." oninput="cpViews.home.setText(this.value)" style="resize:none;font-size:15px;line-height:1.6;min-height:96px">' + window.cpEsc(d.textValue || '') + '</textarea>'
+    h += '<textarea class="cp-text-input" ' + dis + ' placeholder="' + window.cpEsc(prompt) + '" oninput="cpViews.home.setText(this.value)" style="resize:none;font-size:15px;line-height:1.6;min-height:96px">' + window.cpEsc(d.textValue || '') + '</textarea>'
     h += '<div class="cp-text-counter"><span class="cp-text-count' + (target > 0 && len >= target ? ' done' : '') + '">' + len + '</span>' + (target > 0 ? ' / ' + target + ' ' + unit : ' 字') + '</div>'
     h += '</div><button class="cp-btn-checkin" ' + dis + ' onclick="cpViews.home.doMainCheckin()"><i class="fas fa-circle-check"></i> 写入并完成今日</button></div>'
     return h

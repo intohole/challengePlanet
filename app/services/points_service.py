@@ -19,7 +19,7 @@ CHEST_PROBABILITY_HIGH = 0.25
 CHEST_MIN = 5
 CHEST_MAX = 25
 DAILY_EARN_CAP_PER_CHALLENGE = 30
-_EARN_REASONS = ("checkin", "chest", "mini_checkin")
+_EARN_REASONS = ("checkin", "chest", "mini_checkin", "mission")
 _UNDO_REASONS = ("checkin_undo", "chest_undo", "mini_checkin_undo", "mend_undo", "spend_undo")
 
 

@@ -115,6 +115,8 @@
   if (t.period_target && t.period_target > 0) html += this._periodCard(t)
     if ((t.calories_week || 0) > 0 || (t.calories_today || 0) > 0) html += this._calorieCard(t)
     html += '</div>'
+    html += this._missionCard(t, ch)
+    html += this._sosEntry(t, ch)
     if (isDiet) {
       html += this._dietArea(t, ch, (d.today && d.today.checkins_date))
     } else {

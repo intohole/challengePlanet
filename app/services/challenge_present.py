@@ -115,6 +115,7 @@ def build_today_payload(
     slip: dict[str, object] | None = None,
     absence: dict[str, object] | None = None,
     return_state: dict[str, object] | None = None,
+    mission: dict[str, object] | None = None,
 ) -> dict[str, object]:
     task_steps_raw = task.get("steps", task.get("task_steps", []))
     task_steps = task_steps_raw if isinstance(task_steps_raw, list) else []
@@ -155,6 +156,7 @@ def build_today_payload(
         "slip": slip,
         "absence": absence,
         "return_state": return_state,
+        "mission": mission,
         "progress_pct": round(progress, 1), "ladder_progress_pct": round(ladder_progress, 1),
         "checked_in": len(today_checkins) > 0,
         "settled": False if not_started else is_settled(

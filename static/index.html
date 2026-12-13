@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/static/nux-icons.css?v=2&h=cf1dfb77ad">
 <link rel="stylesheet" href="https://songguokr.com/nexus-ui/v2.123.0/css/nexus-all.css" crossorigin="anonymous" integrity="sha384-jxAFvaKfH0n6UPUvRLyoTQIkfX9TS0aRYqoBI2rsStTQwSYFndaQ58DV6ghtegUM">
 <link rel="stylesheet" href="/static/style.css?v=20261203a&h=7b89fb2fa4">
-<link rel="stylesheet" href="/static/style-components.css?v=20261208b&h=f06897619b">
+<link rel="stylesheet" href="/static/style-components.css?v=20261213a&h=3a9312cf89">
 <link rel="stylesheet" href="/static/style-checkin.css?v=20261020a&h=ae92e485a9">
 <link rel="stylesheet" href="/static/style-multi.css?v=20261109b&h=b639615eab">
 <link rel="stylesheet" href="/static/style-slip.css?v=20261024a&h=12f39a7c41">
@@ -94,6 +94,16 @@
           </div>
           <p class="cp-ladder-tip"><i class="fas fa-route"></i> 系统按梯度自动生成每天上限：<b>{{ state.create.ladderStart || '—' }}</b> → <b>{{ state.create.ladderGoal || '0' }}</b> 根；抽一根记一根，系统自动记账，忘了可撤销</p>
           <p v-if="!state.create.ladderGoal" class="cp-ladder-tip muted"><i class="fas fa-flag-checkered"></i> 目标填 0 = 完全戒断；超限只温和提醒，不扣分、不判失败</p>
+          <button type="button" class="cp-quiz-toggle" data-testid="quiz-toggle" @click="cr.toggleQuiz()"><i class="fas fa-clipboard-question"></i> {{ state.create.quiz.show ? '收起评估' : '不确定怎么填？60 秒小评估帮你定节奏' }}</button>
+          <div v-if="state.create.quiz.show" class="cp-quiz-panel" data-testid="quiz-panel">
+            <div v-for="(q,qi) in cr.quizQuestions()" :key="q.key" class="cp-quiz-q">
+              <p class="cp-quiz-label">{{ qi+1 }}. {{ q.label }}</p>
+              <div class="cp-pick-btns">
+                <button v-for="o in q.options" :key="o.v" type="button" class="cp-pick-btn" :class="{active: state.create.quiz[q.key]===o.v}" @click="state.create.quiz[q.key]=o.v">{{ o.l }}</button>
+              </div>
+            </div>
+            <button type="button" class="cp-quiz-apply" data-testid="quiz-apply" @click="cr.applyQuiz()"><i class="fas fa-wand-magic-sparkles"></i> 应用推荐节奏（依赖分 {{ cr.quizScore() }}）</button>
+          </div>
         </div>
       </div>
       <div v-if="cr.isPeriodScene()" class="cp-diet-body">
@@ -501,16 +511,18 @@
 <script src="/static/js/galaxy.js?v=20261020a&h=8cb2f2bafd"></script>
 <script src="/static/js/share-poster.js?v=20260728&h=f3e0501c4d"></script>
 <script src="/static/js/graduation-cert.js?v=20261028b&h=8d6edb7bb2"></script>
-<script src="/static/js/create.js?v=20260915a&h=8b17dfaf1e"></script>
-<script src="/static/js/create-direct.js?v=20260915a&h=6734761093"></script>
-<script src="/static/js/create-extra.js?v=20260915a&h=f0618af0cf"></script>
-<script src="/static/js/views/home.js?v=20261208b&h=ffa1d5eef2"></script>
+<script src="/static/js/create.js?v=20261213a&h=83d08b9275"></script>
+<script src="/static/js/create-direct.js?v=20261213a&h=6734761093"></script>
+<script src="/static/js/create-extra.js?v=20261213a&h=14def7597a"></script>
+<script src="/static/js/views/home.js?v=20261213d&h=eeb09c72f8"></script>
 <script src="/static/js/views/journey-end.js?v=20261010a&h=855020a447"></script>
 <script src="/static/js/views/home-rescue.js?v=20261006a&h=6108d23eb4"></script>
-<script src="/static/js/views/home-diet.js?v=20260928d&h=0116712041"></script>
-<script src="/static/js/views/home-task.js?v=20261208b&h=7d07171944"></script>
-<script src="/static/js/views/home-checkin.js?v=20261204a&h=3657370070"></script>
-<script src="/static/js/views/home-panels.js?v=20261204a&h=c2bb5bd506"></script>
+<script src="/static/js/views/home-diet.js?v=20261213a&h=f1a31eecbd"></script>
+<script src="/static/js/views/home-task.js?v=20261213a&h=94e60d4730"></script>
+<script src="/static/js/views/home-checkin.js?v=20261213a&h=84d758251b"></script>
+<script src="/static/js/views/home-panels.js?v=20261213a&h=2df1f90666"></script>
+<script src="/static/js/views/home-mission.js?v=20261213a&h=dea5dd46a1"></script>
+<script src="/static/js/views/home-sos.js?v=20261213a&h=0666ce3e8c"></script>
 <script src="/static/js/views/home-record.js?v=20261204a&h=ff0c928b20"></script>
 <script src="/static/js/views/recall-track.js?v=20261019a&h=843d4c0b2a"></script>
 <script src="/static/js/views/ladder-adjust.js?v=20261204a&h=f0c68cdfa4"></script>
@@ -520,8 +532,8 @@
     <script src="/static/js/views/learn-stopwatch.js?v=20260915d&h=c164978684"></script>
 <script src="/static/js/views/home-progress.js?v=20261204a&h=d1c6abf4c5"></script>
 <script src="/static/js/views/home-insights.js?v=20261003a&h=a55db44916"></script>
-<script src="/static/js/views/home-lifecycle.js?v=20261204a&h=713cbdec0d"></script>
-<script src="/static/js/views/me.js?v=20261109b&h=2264e0f0cb"></script>
+<script src="/static/js/views/home-lifecycle.js?v=20261204a&h=04428a7779"></script>
+<script src="/static/js/views/me.js?v=20261213a&h=85df99d2aa"></script>
 <script src="https://songguokr.com/nexus-ui/v2.123.0/js/components/nux-ai-chat-helpers.js" crossorigin="anonymous" integrity="sha384-PjeXyxJh7rW6Iye7m+6Jh0jPicnukUKqDTiF9bRgriXAYPuprEuH9P4TeLXezcj/"></script>
 <script src="https://songguokr.com/nexus-ui/v2.123.0/js/components/nux-ai-chat-template.js" crossorigin="anonymous" integrity="sha384-1KPW1Wv0LN2UDTJ0Kmi0aYEySYIcV78lNKH/ehBIVpD70+IAc/A2NYe3TnuMWnpJ"></script>
 <script src="https://songguokr.com/nexus-ui/v2.123.0/js/components/nux-ai-widgets.js" crossorigin="anonymous" integrity="sha384-p1eFJGZHncKXvtHLQRp6kWUva+0XlElZPLDBvoBKq2BA4u3zUelnTeV2jlLfLIsq"></script>
@@ -532,8 +544,8 @@
 <script src="https://songguokr.com/nexus-ui/v2.123.0/js/components/nux-menu-about.js" crossorigin="anonymous" integrity="sha384-ax5Jm+/ZsKQQhaU1jM/8IWJnaJiitMsrWEMA0T4TLx78mZbLKyjoN9r57iTeLAvd"></script>
 <script src="https://songguokr.com/nexus-ui/v2.123.0/js/components/nux-menu-user.js" crossorigin="anonymous" integrity="sha384-sXMKZpVamTGNnUHUOMXarxL9tvozU6Qqu5bDFvP2Zs4GuH8k4LJWWIIesdUjslLI"></script>
 <script src="/static/js/home-companion.js?h=ec19adf971"></script>
-<script src="/static/js/data-scenes.js?v=20261006a&h=17b4962776"></script>
-<script src="/static/js/app.js?v=20261204a&h=2245c5122d"></script>
+<script src="/static/js/data-scenes.js?v=20261213a&h=0bae6ec1d6"></script>
+<script src="/static/js/app.js?v=20261213b&h=bba3210878"></script>
 <script src="https://songguokr.com/nexus-ui/v2.123.0/js/components/nux-checkin.js" crossorigin="anonymous" integrity="sha384-1/6dhRTZJVG6Bm6R+tTFwF4e3zA49D6w7s1qFvXGJWPA2rIdLCpgnBtxNllVbQob"></script>
 <script src="https://songguokr.com/nexus-ui/v2.123.0/js/components/nux-calendar.js" crossorigin="anonymous" integrity="sha384-N1Tvctlv5a2tW7uSlIILN8PmoTc/bCqXYHC7s9ueWf4uDH1l6vrG8TV1SSpGXAGW"></script>
 <script src="https://songguokr.com/nexus-ui/v2.123.0/js/components/nux-camera-recognize.js" crossorigin="anonymous" integrity="sha384-8hObI7dYklJtfKfvWakK+jFhRh1w3T6888uoRD63fDbS2WNfb6Uce0cjkoFDBoRq"></script>

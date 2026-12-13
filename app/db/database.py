@@ -55,6 +55,8 @@ _EXPECTED_TABLES = (
     "weight_records",
     "reminder_prefs",
     "journey_archives",
+    "daily_missions",
+    "craving_records",
 )
 
 
@@ -69,6 +71,8 @@ def _import_models() -> None:
         archive,
         challenge,
         checkin,
+        craving,
+        mission,
         points,
         recall,
         reminder,
@@ -114,6 +118,14 @@ async def _drop_dropped_model_columns(conn: object) -> None:
         if col in cols:
             logger.info("migration: dropping challenges.%s", col)
             await conn.execute(text(f"ALTER TABLE challenges DROP COLUMN {col}"))
+
+
+_ORPHAN_TABLES = ("squads", "squad_members", "squad_nudges", "sub_goals")
+
+
+async def _drop_orphan_tables(conn: object) -> None:
+    for table in _ORPHAN_TABLES:
+        await conn.execute(text(f"DROP TABLE IF EXISTS {table}"))
 
 
 async def init_db() -> None:
@@ -177,6 +189,7 @@ async def run_migrations() -> None:
 
         await _drop_legacy_column_compat(conn)
         await _drop_dropped_model_columns(conn)
+        await _drop_orphan_tables(conn)
 
         await conn.execute(text(
             "UPDATE adaptive_suggestions SET status='expired' WHERE status='pending' AND id NOT IN ("

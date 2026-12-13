@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.repositories.checkin_repository import CheckInRepository
 from app.services.mercy_service import load_valid_dates
 from app.services.streak_service import shift_date, trailing_kept_from_valid
@@ -16,8 +17,8 @@ from app.services.goal_rule_service import (
     parse_ladder_adjustments,
 )
 
-MONEY_PER_UNIT = 0.9
-MONEY_NOTE = "按约 ¥18/包（20 支）估算"
+MONEY_PER_UNIT = settings.MONEY_PER_UNIT
+MONEY_NOTE = settings.MONEY_NOTE
 AVOIDED_MILESTONES = (50, 100, 200, 500, 1000)
 GUARD_DAYS = 7
 
