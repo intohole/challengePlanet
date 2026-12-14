@@ -6,7 +6,7 @@
     const d = this.data
     const pct = window.NexusUseProgress ? window.NexusUseProgress.computeStats({ done: ch.completed_days || 0, total: ch.total_days || 0 }).percent : (ch.total_days ? Math.round((ch.completed_days || 0) / ch.total_days * 100) : 0)
     let html = '<div class="glass-card cp-hero cp-progress-card">'
-    html += '<div class="cp-hero-progress"><div class="cp-hero-progress-bar"><div class="cp-hero-progress-fill" style="width:' + pct + '%"></div></div><span class="cp-hero-progress-text">' + pct + '% 完成</span></div>'
+    html += '<div class="cp-hero-progress"><div class="nux-progress"><div class="nux-progress-line" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><div class="nux-progress-line-val" style="width:' + pct + '%"></div></div></div><span class="cp-hero-progress-text">' + pct + '% 完成</span></div>'
     html += '<div class="cp-galaxy-wrap"><div id="galaxy-box"></div></div></div>'
     html += '<div id="cp-nux-checkin"></div>'
     html += '<div class="glass-card cp-progress-stats">' + this._reportContent(s) + '</div>'
@@ -152,9 +152,9 @@
     let html = '<div class="glass-card cp-phase-snap">'
     html += '<div class="cp-phase-snap-head"><span class="cp-phase-badge-n" style="color:' + (g.phase_color || '#65a30d') + '">' + (g.phase_icon || '🌱') + ' ' + window.cpEsc(g.phase_name || '') + (g.phase_range ? '<em>· ' + window.cpEsc(g.phase_range) + '</em>' : '') + '</span><b>' + (done ? '已打卡 ' + done + ' 天' : '还没开始打卡') + '</b></div>'
     if (m && done === 0) {
-      html += '<div class="cp-phase-snap-milestone"><span>🎯 完成第 1 次打卡，点亮第一个里程碑</span><div class="cp-phase-snap-bar"><div class="cp-phase-snap-fill" style="width:0%"></div></div></div>'
+      html += '<div class="cp-phase-snap-milestone"><span>🎯 完成第 1 次打卡，点亮第一个里程碑</span><div class="nux-progress"><div class="nux-progress-line" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><div class="nux-progress-line-val" style="width:0%"></div></div></div></div>'
     } else if (m && m.days_to_go > 0) {
-      html += '<div class="cp-phase-snap-milestone"><span>🎯 距 ' + m.day + ' 天里程碑还差 ' + m.days_to_go + ' 天</span><div class="cp-phase-snap-bar"><div class="cp-phase-snap-fill" style="width:' + Math.min(100, Math.round((done / m.day) * 100)) + '%"></div></div></div>'
+      html += '<div class="cp-phase-snap-milestone"><span>🎯 距 ' + m.day + ' 天里程碑还差 ' + m.days_to_go + ' 天</span><div class="nux-progress"><div class="nux-progress-line" role="progressbar" aria-valuenow="' + Math.min(100, Math.round((done / m.day) * 100)) + '" aria-valuemin="0" aria-valuemax="100"><div class="nux-progress-line-val" style="width:' + Math.min(100, Math.round((done / m.day) * 100)) + '%"></div></div></div></div>'
     }
     const tip = (m && m.tip) || g.phase_tip || ''
     if (tip) html += '<p class="cp-phase-snap-tip">' + window.cpEsc(tip) + '</p>'

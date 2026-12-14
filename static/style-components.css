@@ -16,8 +16,8 @@
 @keyframes hero-glow { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
 .cp-hero-title { font-size: 17px; font-weight: 700; position: relative; }
 .cp-hero-progress { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; position: relative; }
-.cp-hero-progress-bar { width: 100px; height: 4px; border-radius: 2px; background: rgba(15,23,42,.06); overflow: hidden; }
-.cp-hero-progress-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--primary), var(--emerald)); transition: width .6s; }
+.cp-hero-progress .nux-progress-line { width: 100px; height: 4px; border-radius: 2px; background: rgba(15,23,42,.06); }
+.cp-hero-progress .nux-progress-line-val { border-radius: 2px; background: linear-gradient(90deg, var(--primary), var(--emerald)); transition: width .6s; }
 .cp-hero-progress-text { font-size: 11px; font-weight: 600; color: var(--emerald); }
 .cp-galaxy-wrap { display: flex; justify-content: center; padding: 8px 0 4px; position: relative; }
 .galaxy-planet { filter: drop-shadow(0 0 18px var(--planet-glow, rgba(101,163,13,.3))); transition: filter .8s; }
