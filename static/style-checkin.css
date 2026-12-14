@@ -249,7 +249,7 @@
 [data-theme="dark"] .cp-scene-card.active { background: color-mix(in srgb, var(--scene-c, var(--primary)) 16%, rgba(23, 31, 53, .8)); }
 [data-theme="dark"] .cp-scene-type { color: var(--text-secondary); background: rgba(148, 163, 204, .12); }
 [data-theme="dark"] .cp-scene-card.active .cp-scene-type { background: color-mix(in srgb, var(--scene-c, var(--primary)) 22%, rgba(23, 31, 53, .8)); }
-[data-theme="dark"] .cp-sample-chip { color: var(--text-secondary); background: rgba(99, 102, 241, .12); border-color: rgba(129, 140, 248, .28); }
+[data-theme="dark"] .cp-sample-chip { color: var(--text-secondary); background: rgba(101,163,13, .12); border-color: rgba(163,230,53, .28); }
 [data-theme="dark"] .cp-extra-chip { background: rgba(148, 163, 204, .08); }
 [data-theme="dark"] .cp-extra-panel { background: rgba(30, 40, 68, .5); }
 [data-theme="dark"] .cp-pm-ring::before { background: #18213B; }

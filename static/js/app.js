@@ -72,7 +72,7 @@ window.appState = state
 
 window.cpEsc = s => window.NexusUtils.escapeHtml(s)
 
-window.cpFmtInt = v => window.NexusUtils.formatNumber(v, 0)
+window.cpFmtInt = v => (v === undefined || v === null || isNaN(Number(v))) ? '0' : Number(v).toLocaleString('zh-CN', { maximumFractionDigits: 0 })
 
 window.cpFmtNum = v => {
   const n = Number(v) || 0
@@ -99,7 +99,14 @@ window.cpMd = s => {
 }
 if (window.NexusMarkdown && window.NexusMarkdown.injectLibs) window.NexusMarkdown.injectLibs()
 
-window.cpTodayStr = () => window.NexusUtils.cnTodayStr()
+window.cpTodayStr = () => {
+  try {
+    return new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Shanghai' }).replace(/\//g, '-')
+  } catch (e) { /* fallthrough */ }
+  const cn = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000)
+  const pad = x => String(x).padStart(2, '0')
+  return `${cn.getFullYear()}-${pad(cn.getMonth() + 1)}-${pad(cn.getDate())}`
+}
 window.cpDateStr = d => window.NexusUtils.formatDateShort(d).replace(/\//g, '-')
 window.cpAddDays = (ds, n) => {
   const d = new Date(ds + 'T00:00:00')
