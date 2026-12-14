@@ -204,7 +204,7 @@ class MercyService:
         try:
             datetime.strptime(target_date, "%Y-%m-%d")
         except ValueError as e:
-            raise ValueError("日期格式应为 YYYY-MM-DD") from e
+            raise ValueError("日期不对，请重新选择") from e
         if target_date < today:
             raise ValueError("只能冻结今天或未来的日期")
         if target_date < challenge.start_date or target_date > challenge.end_date:

@@ -259,7 +259,7 @@ def ladder_progress_pct(challenge: object, day_number: int) -> float:
 
 def ensure_ladder_direction(direction: str, goal_rule: str) -> None:
     if str(goal_rule or "") == "ladder" and str(direction or "") != "decrease":
-        raise ValueError("ladder goal_rule 仅支持 decrease 方向")
+        raise ValueError("闯关目标目前只支持逐步减少哦")
 
 
 def judge_mode(challenge: object, task_type: str) -> str:
