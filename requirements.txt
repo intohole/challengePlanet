@@ -1,8 +1,8 @@
-fastapi==0.141.1
-uvicorn[standard]==0.53.0
-sqlalchemy[asyncio]==2.0.53
+fastapi==0.168.1
+uvicorn[standard]==0.57.0
+sqlalchemy[asyncio]==2.1.10
 aiosqlite==0.22.1
-pydantic==2.13.5
-pydantic-settings==2.15.0
-httpx==0.28.1
+pydantic==2.14.4
+pydantic-settings==2.16.4
+httpx==0.29.0
 # nexus-backend 与 lion-sdk 为受管依赖，由平台统一安装
