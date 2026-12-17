@@ -145,7 +145,10 @@ async def _rebuild_checkins_drop_legacy_fk(conn: object) -> None:
         f"INSERT INTO checkins ({shared}) SELECT {shared} FROM checkins_legacy_fk AS legacy"
         " WHERE EXISTS (SELECT 1 FROM challenges parent WHERE parent.id = legacy.challenge_id)"
     ))
-    left = (await conn.execute(text("SELECT COUNT(*) FROM checkins_legacy_fk"))).scalar() or 0
+    left = (await conn.execute(text(
+        "SELECT COUNT(*) FROM checkins_legacy_fk AS legacy"
+        " WHERE NOT EXISTS (SELECT 1 FROM challenges parent WHERE parent.id = legacy.challenge_id)"
+    ))).scalar() or 0
     if left:
         logger.warning("migration: %d orphan checkins kept in checkins_legacy_fk", left)
     else:
