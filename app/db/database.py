@@ -123,6 +123,36 @@ async def _drop_dropped_model_columns(conn: object) -> None:
 _ORPHAN_TABLES = ("squads", "squad_members", "squad_nudges", "sub_goals")
 
 
+async def _rebuild_checkins_drop_legacy_fk(conn: object) -> None:
+    from app.models.checkin import CheckIn
+
+    rows = await conn.execute(text("PRAGMA foreign_key_list(checkins)"))
+    if not any(row[2] in _ORPHAN_TABLES for row in rows.fetchall()):
+        return
+    logger.warning("migration: rebuilding checkins to drop legacy FK to orphan table")
+    await conn.execute(text("ALTER TABLE checkins RENAME TO checkins_legacy_fk"))
+    index_rows = await conn.execute(text(
+        "SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='checkins_legacy_fk'"
+        " AND name NOT LIKE 'sqlite_%'"
+    ))
+    for (index_name,) in index_rows.fetchall():
+        await conn.execute(text(f"DROP INDEX IF EXISTS {index_name}"))
+    await conn.run_sync(CheckIn.__table__.create)
+    old_rows = await conn.execute(text("PRAGMA table_info(checkins_legacy_fk)"))
+    old_cols = {row[1] for row in old_rows.fetchall()}
+    shared = ", ".join(col.name for col in CheckIn.__table__.columns if col.name in old_cols)
+    await conn.execute(text(
+        f"INSERT INTO checkins ({shared}) SELECT {shared} FROM checkins_legacy_fk AS legacy"
+        " WHERE EXISTS (SELECT 1 FROM challenges parent WHERE parent.id = legacy.challenge_id)"
+    ))
+    left = (await conn.execute(text("SELECT COUNT(*) FROM checkins_legacy_fk"))).scalar() or 0
+    if left:
+        logger.warning("migration: %d orphan checkins kept in checkins_legacy_fk", left)
+    else:
+        await conn.execute(text("DROP TABLE checkins_legacy_fk"))
+    logger.info("migration: checkins rebuilt without legacy sub_goal_id")
+
+
 async def _drop_orphan_tables(conn: object) -> None:
     for table in _ORPHAN_TABLES:
         await conn.execute(text(f"DROP TABLE IF EXISTS {table}"))
@@ -189,6 +219,7 @@ async def run_migrations() -> None:
 
         await _drop_legacy_column_compat(conn)
         await _drop_dropped_model_columns(conn)
+        await _rebuild_checkins_drop_legacy_fk(conn)
         await _drop_orphan_tables(conn)
 
         await conn.execute(text(
