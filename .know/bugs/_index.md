@@ -1,6 +1,7 @@
 # bugs Index
-> Total: 9 entries
+> Total: 10 entries
 
+- bug-checkins-legacy-fk | r37 删除 SubGoal 模型并 DROP sub_goals 表，但 checkins 仍带 sub_goal_id 外键；sqlite foreign_keys=ON 下任何 INSERT INTO checkins 报 "no such table: main.sub_goals"，打卡 500「服务开小差了」。SQLite 无法 DROP 被外键引用的列，改为"改名-按模型重建-回灌-孤儿行保留 legacy 表"的重建迁移 | 2026-12-17
 - bug-cap-mode-auto-judge | counter/timer+decrease（cap型上限目标）场景下，每日完成与否应以「当日已记量 vs 当日上限」自动判定：1)主CTA的「守住今日/今日完成」会提交value=0空声明，把完成判定丢回用户记忆；2)settled当天按total<=cap运行中翻True/False横跳；3)completed_days=len(checkins)一根烟算一天；4)零记录好日子streak断签。统一收敛为cap-mode：当天不判定、次日零点按cap自动判定（含零记录=守住），超限日=断签 | 2026-09-11
 - bug-checkin-manual-vs-auto | text类型空reflection也可达标、step主按钮绕过勾选清单、doMultiCheckin用checked_in拦截致未达标无法追加，三处与「系统按记录判断」相悖，统一修复 | 2026-09-11
 - bug-count-tally-unify | counter/timer（递增）主按钮完成今日目标会提交 target-today_total 补齐差额造假；companion_phase/诊断天数/周报完成率用 len(checkins)条数当天数；递减目标超限单笔completion_pct<100扣积分，与超限不惩罚矛盾。统一为：定量记录类一律记一笔+系统自动判定达标，天数字面全走distinct days，递减单笔恒100 | 2026-09-11
