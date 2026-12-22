@@ -20,9 +20,6 @@
 .cp-hero-progress .nux-progress-line-val { border-radius: 2px; background: linear-gradient(90deg, var(--primary), var(--emerald)); transition: width .6s; }
 .cp-hero-progress-text { font-size: 11px; font-weight: 600; color: var(--emerald); }
 .cp-galaxy-wrap { display: flex; justify-content: center; padding: 8px 0 4px; position: relative; }
-.galaxy-planet { filter: drop-shadow(0 0 18px var(--planet-glow, rgba(101,163,13,.3))); transition: filter .8s; }
-@keyframes today-pulse { 0%, 100% { r: 5; opacity: 1; } 50% { r: 7; opacity: .6; } }
-.galaxy-today-dot { animation: today-pulse 1.6s ease-in-out infinite; }
 
 .cp-task-card { padding: 14px; border-radius: var(--radius); background: rgba(15,23,42,.025); border: 1px solid var(--card-border); text-align: left; position: relative; overflow: hidden; }
 .cp-task-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, var(--primary), var(--primary-light)); border-radius: 0 2px 2px 0; }
@@ -247,26 +244,6 @@ a[title="关于我们"], a[aria-label="关于我们"] { bottom: 150px !important
 .cp-tomorrow-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
 .cp-tomorrow-desc { font-size: 12px; color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
 
-/* Galaxy animation enhancements */
-.galaxy-orbit-group { animation: galaxy-rotate 30s linear infinite; transform-origin: 120px 120px; }
-@keyframes galaxy-rotate { to { transform: rotate(360deg); } }
-.galaxy-today-pulse { animation: galaxy-pulse 1.6s ease-in-out infinite; }
-@keyframes galaxy-pulse { 0%, 100% { r: 5; opacity: .5; } 50% { r: 10; opacity: 0; } }
-.galaxy-sparkle { animation: sparkle 2s ease-in-out infinite; }
-@keyframes sparkle { 0%, 100% { opacity: 1; r: 4.5; } 50% { opacity: .4; r: 3; } }
-.galaxy-planet { transition: filter .8s; animation: planet-pulse 4s ease-in-out infinite; }
-@keyframes planet-pulse { 0%, 100% { filter: drop-shadow(0 0 18px var(--planet-glow, rgba(101,163,13,.3))); } 50% { filter: drop-shadow(0 0 30px var(--planet-glow, rgba(101,163,13,.5))); } }
-
-/* Star twinkle overlay */
-@keyframes twinkle-star { 0%, 100% { opacity: .2; } 50% { opacity: .8; } }
-
-/* 星图文本/轨道：描边保证任意类目色行星上可读，轨道点双主题分档 */
-.galaxy-streak-num { fill: #fff; stroke: rgba(15,23,42,.5); stroke-width: 3.5px; paint-order: stroke; stroke-linejoin: round; }
-.galaxy-streak-label { fill: rgba(255,255,255,.95); stroke: rgba(15,23,42,.55); stroke-width: 2.5px; paint-order: stroke; stroke-linejoin: round; }
-.galaxy-dot-future { fill: rgba(100,116,139,.3); }
-.galaxy-orbit-ring { stroke: rgba(100,116,139,.22); }
-[data-theme="dark"] .galaxy-dot-future { fill: rgba(148,163,204,.2); }
-[data-theme="dark"] .galaxy-orbit-ring { stroke: rgba(148,163,204,.13); }
 /* Ladder gameplay card */
 .cp-ladder-card{margin-top:12px;padding:12px;border:1px solid var(--card-border,#e5e7eb);border-radius:14px;background:linear-gradient(135deg,rgba(101,163,13,.05),rgba(77,124,15,.04));}
 .cp-ladder-toggle{width:100%;justify-content:space-between;padding:10px 12px;font-weight:600}

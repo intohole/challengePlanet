@@ -147,7 +147,6 @@ button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 /* Nebula glow animation */
 @keyframes nebula-pulse { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
 @keyframes twinkle { 0%, 100% { opacity: .3; } 50% { opacity: .8; } }
-@keyframes streak-fire { 0%, 100% { filter: drop-shadow(0 0 8px rgba(245,158,11,.4)); } 50% { filter: drop-shadow(0 0 20px rgba(245,158,11,.7)); } }
 @keyframes glow-ring { 0% { box-shadow: 0 0 0 0 rgba(101,163,13,.4); } 100% { box-shadow: 0 0 0 12px rgba(101,163,13,0); } }
 
 /* Space-themed card variants */

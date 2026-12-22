@@ -43,7 +43,7 @@ window.cpViews.home = (function () {
       const gx = el.querySelector('#galaxy-box')
       if (gx && s.current) {
         const cat = window.cpCat(s.current.category)
-        window.renderGalaxy(gx, { total: s.current.total_days, completed: s.current.completed_days || 0, streak: s.current.streak || 0, color: cat.color, icon: s.current.icon || '' })
+        window.NuxGalaxy.render(gx, { total: s.current.total_days, completed: s.current.completed_days || 0, streak: s.current.streak || 0, color: cat.color, icon: s.current.icon || '' })
       }
       this._flushMarkdown()
       const nz = el.querySelector('#cp-nux-checkin')
