@@ -103,7 +103,7 @@ const LoginApp = createApp({
       try {
         const res = await window.api.post('/auth/login', { username: form.username.trim(), password: form.password })
         const d = res.data || res
-        if (!d.access_token) throw new Error('登录失败：未获取到令牌')
+        if (!d.access_token) throw new Error('登录没成功，请重试')
         tokenStore.setItem('uc_access_token', d.access_token)
         if (d.refresh_token) tokenStore.setItem('uc_refresh_token', d.refresh_token)
         const user = d.user || {}
@@ -130,7 +130,7 @@ const LoginApp = createApp({
       try {
         const res = await window.api.post('/auth/register', { username: form.username.trim(), password: form.password, email: (form.email || '').trim() })
         const d = res.data || res
-        if (!d.access_token) throw new Error('注册失败：未获取到令牌')
+        if (!d.access_token) throw new Error('注册没成功，请重试')
         tokenStore.setItem('uc_access_token', d.access_token)
         if (d.refresh_token) tokenStore.setItem('uc_refresh_token', d.refresh_token)
         const user = d.user || {}
