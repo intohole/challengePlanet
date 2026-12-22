@@ -41,7 +41,7 @@ window.cpViews.home = (function () {
       if (window.cpNuxTeardown) window.cpNuxTeardown()
       el.innerHTML = html
       const gx = el.querySelector('#galaxy-box')
-      if (gx && s.current) {
+      if (gx && s.current && window.NuxGalaxy) {
         const cat = window.cpCat(s.current.category)
         window.NuxGalaxy.render(gx, { total: s.current.total_days, completed: s.current.completed_days || 0, streak: s.current.streak || 0, color: cat.color, icon: s.current.icon || '' })
       }
