@@ -123,7 +123,7 @@ async def test_stream_reply_no_challenge(handler: ChallengeChatHandler) -> None:
 
 @pytest.mark.asyncio
 async def test_memory_parts_reach_system_prompt(handler: ChallengeChatHandler, monkeypatch) -> None:
-    """context_parts（MemoryMiddleware 注入的记忆块）必须进入 stream_reply 的 system。"""
+    """context_parts（MemoryMiddleware 注入的记忆块）经 with_tail_context 并入本轮 user，不进 system（保 system 前缀稳定）。"""
     from app.chatkit.middleware.memory import MemoryMiddleware
 
     _patch_db(monkeypatch, _make_challenge(), [_make_checkin("2026-08-19")])
@@ -133,6 +133,7 @@ async def test_memory_parts_reach_system_prompt(handler: ChallengeChatHandler, m
     class FakeLLM:
         async def stream_ask(self, prompt: str, **kw: object):
             captured["system"] = kw.get("system")
+            captured["prompt"] = prompt
             yield "稳住"
 
     monkeypatch.setattr("app.services.challenge_chat_handler.get_llm_service", lambda: FakeLLM())
@@ -146,10 +147,11 @@ async def test_memory_parts_reach_system_prompt(handler: ChallengeChatHandler, m
     await MemoryMiddleware(StubSDK()).before(ctx)
     events = [e async for e in handler.stream_reply(ctx, [{"role": "user", "content": "我今天有点不想坚持了"}])]
     assert any(isinstance(e, str) for e in events)
-    assert captured["system"].startswith("<memory_context")
-    assert "以下是用户的历史记忆" in captured["system"]
-    assert "重新开始" in captured["system"]
     assert "挑战信息" in captured["system"]
+    assert "以下是用户的历史记忆" not in captured["system"]
+    assert "重新开始" not in captured["system"]
+    assert "以下是用户的历史记忆" in captured["prompt"]
+    assert "重新开始" in captured["prompt"]
 
 
 @pytest.mark.asyncio

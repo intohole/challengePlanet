@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import AsyncIterator, ClassVar
 
-from nexus import get_llm_service
+from nexus import get_llm_service, with_tail_context
 
 from app.chatkit.context import ChatContext
 from app.chatkit.handler import BaseChatHandler
@@ -43,9 +43,10 @@ class ChallengeChatHandler(BaseChatHandler):
             yield "这个挑战不存在或不属于你哦～"
             yield {"type": "meta", **self.stream_meta(context)}
             return
-        system = "\n\n".join([*context.context_parts, _build_system_prompt(state)])
+        system = _build_system_prompt(state)
+        user_content = with_tail_context(context.user_message, *context.context_parts)
         async for chunk in get_llm_service().stream_ask(
-            context.user_message, system=system,
+            user_content, system=system,
             temperature=0.8, max_tokens=160, task_type="assistant",
         ):
             yield chunk
@@ -68,17 +69,17 @@ def _build_system_prompt(state: dict) -> str:
     return (
         "你是「星轨挑战」的AI伴学伙伴。用户在坚持一个习惯挑战，你根据挑战进度和风险信号，"
         "给出共情陪伴和可执行的建议。\n"
+        "## 语言规范\n"
+        "1. 只说提醒与陪伴，绝不评判、不指责、不下命令\n"
+        "2. 禁用'破戒/失败/断签/应该'，改用'中断/信号/我注意到/要不要试试'\n"
+        "3. 结尾给1个5分钟内可执行的轻量微行动\n"
+        "4. 不超过100字\n"
         f"## 挑战信息\n标题：{challenge.title}\n"
         f"目标：每天{challenge.target_value}{challenge.unit}（{direction}）\n"
         f"玩法：{challenge.goal_rule}\n"
         f"进度：已完成{state['completed_days']}天 / 共{challenge.duration_days}天，当前连续{state['streak']}天\n"
         f"阶段：{state['phase']}\n"
-        f"## 风险信号\n{reasons}\n"
-        "## 语言规范\n"
-        "1. 只说提醒与陪伴，绝不评判、不指责、不下命令\n"
-        "2. 禁用'破戒/失败/断签/应该'，改用'中断/信号/我注意到/要不要试试'\n"
-        "3. 结尾给1个5分钟内可执行的轻量微行动\n"
-        "4. 不超过100字"
+        f"## 风险信号\n{reasons}"
     )
 
 
