@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 
 from nexus import parse_json_column
 from nexus.logging import get_logger
@@ -59,12 +60,30 @@ class AdaptiveService:
         current_day = day_number_of(challenge.start_date, today_str())
         if suggestion.kind == "restart":
             expired = current_day > int(suggestion.target_day or 0) + RESTART_WINDOW_DAYS
+            if not expired and self._created_before_episode(suggestion, challenge.start_date):
+                expired = True
         else:
             expired = (
                 suggestion.target_day <= current_day
                 or suggestion.target_day > challenge.duration_days
             )
         return suggestion, expired
+
+    @staticmethod
+    def _created_before_episode(suggestion: AdaptiveSuggestion, start_date: str) -> bool:
+        """重启建议创建于本 episode 起点之前=上一个旅程的陈旧快照。
+
+        revive 会清 pending 建议，此判据兜底其它绕过清理的路径（如历史存量）：
+        跨 episode 的重启建议带着旧 gap/cap，弹给用户就是假数字。
+        """
+        created = getattr(suggestion, "created_at", None)
+        if created is None or not start_date:
+            return False
+        try:
+            start = datetime.strptime(str(start_date)[:10], "%Y-%m-%d").date()
+        except ValueError:
+            return False
+        return created.date() < start
 
     async def get_pending(
         self, session: AsyncSession, challenge_id: int, user_id: str

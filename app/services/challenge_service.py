@@ -183,11 +183,14 @@ class ChallengeService:
     ) -> dict[str, object] | None:
         """resting 挑战重新出发：新 episode 从今天起算（计划期重开，历史打卡保留）。
 
-        TouchState 一并清除——触达 gate 的发送钟/缺席钟锚旧 episode，不清会让
-        复活后的首条触达被旧时钟判 revive/silence（新 episode 应从 first_touch 起步）。
+        TouchState 与旧 episode 的 pending 自适应/重启建议一并清除——触达 gate 的
+        发送钟/缺席钟、重启建议（gap/cap 快照）都锚旧 episode，不清会让复活后的承接面
+        弹旧旅程的假数字（r39 生产实证：revive 后重启卡仍说「离开 30 天 / 上次守 7 根」，
+        真实是「7 天 / 5 根」）。
         """
         from sqlalchemy import delete as sa_delete
 
+        from app.models.adaptive import AdaptiveSuggestion
         from app.models.reminder import TouchState
 
         challenge = await self._repo.get_by_id(session, challenge_id)
@@ -203,6 +206,12 @@ class ChallengeService:
             sa_delete(TouchState).where(
                 TouchState.user_id == str(user_id),
                 TouchState.challenge_id == int(challenge_id),
+            )
+        )
+        await session.execute(
+            sa_delete(AdaptiveSuggestion).where(
+                AdaptiveSuggestion.challenge_id == int(challenge_id),
+                AdaptiveSuggestion.status == "pending",
             )
         )
         await session.commit()
